@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steak Buddy</title>
+<meta name="description" content="Find the best flyer price on steak and pork cuts near you in Edmonton.">
+<meta name="theme-color" content="#6b1d1d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* ============================================================
+   Steak Buddy v1 - one file. Edit the DATA block further down
+   to update prices. Everything else is the app.
+   ============================================================ */
+:root{
+  --paper:#f5eee2; --card:#fffaf2; --ink:#2b2220; --muted:#7a6a62; --line:#e4d6c3;
+  --blood:#6b1d1d; --blood-2:#8e2a22; --fat:#f0dcc0; --gold:#b9852b; --best:#2f6b3a;
+  --pork:#a3485a; --chip:#efe3d1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1d1715; --card:#28201d; --ink:#f3e8dc; --muted:#b4a296; --line:#3d322d;
+    --blood:#c9584a; --blood-2:#e0715f; --fat:#4a3a30; --gold:#d9a54a; --best:#6cbf7b;
+    --pork:#e08a9b; --chip:#342a26;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.serif{font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
+header{position:sticky;top:0;z-index:500;background:var(--paper);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font:700 24px/1 Georgia,serif;letter-spacing:-.3px;color:var(--blood)}
+.brand small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.loc{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--blood);border-color:var(--blood);color:#fff}
+main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.notice{margin:12px 0 4px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
+.cut{margin:18px 0 0}
+.cut h2{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font:700 19px/1.2 Georgia,serif}
+.cut h2 .tag{font:600 11px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.cut h2 .tag.pork{color:var(--pork)}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .store{font-weight:600;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.row .item{grid-column:1;color:var(--muted);font-size:13px}
+.row .meta{grid-column:1;font-size:12.5px;color:var(--muted)}
+.row .price{grid-row:1/span 3;grid-column:2;text-align:right;align-self:center}
+.row .kg{font:700 22px/1 Georgia,serif;color:var(--blood)}
+.row .kg span{font:500 12px system-ui,sans-serif;color:var(--muted)}
+.row .lb{font-size:13px;color:var(--muted);margin-top:3px}
+.badge{font:700 10.5px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;padding:3px 6px;border-radius:5px;background:var(--chip);color:var(--muted)}
+.badge.best{background:var(--best);color:#fff}
+.badge.mem{background:var(--gold);color:#fff}
+.badge.near{background:var(--blood-2);color:#fff}
+.grade{display:inline-block;font:700 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-radius:4px;padding:2px 4px;color:var(--ink);background:var(--chip)}
+.cooking{margin-top:12px}.cooking .lbl{font:700 15px Georgia,serif}.cooking .filters{padding-top:6px}
+.cooking .chip{font-size:13px;padding:5px 10px}
+.subhead{margin:26px 0 0;font:600 12px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
+.sortbar{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;color:var(--muted)}
+.sortbar button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer}
+.sortbar button[aria-pressed="true"]{border-color:var(--blood);color:var(--blood);font-weight:600}
+.badge.you{background:var(--ink);color:var(--paper)}
+.row.best .kg{color:var(--best)}
+.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:600;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;color:var(--muted);padding:9px 0 10px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-selected="true"]{color:var(--blood);font-weight:600}
+.view{display:none}.view.on{display:block}
+#map{height:calc(100vh - 260px);height:calc(100dvh - 260px);min-height:320px;border-radius:14px;border:1px solid var(--line);margin-top:12px}
+.leaflet-popup-content{font:13px/1.35 system-ui,sans-serif;margin:10px 12px}
+.leaflet-popup-content b{font-size:14px}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--blood);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.pin.mem{background:var(--gold)}
+.pin.best{background:var(--best)}
+.me{width:16px;height:16px;border-radius:50%;background:#2a6fdb;border:3px solid #fff;box-shadow:0 0 0 2px rgba(42,111,219,.35)}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+input,select,textarea{font:16px system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:10px;padding:12px 14px;font:600 15px system-ui,sans-serif;cursor:pointer;background:var(--blood);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+h3{font:700 18px Georgia,serif;margin:20px 0 6px}
+.mine .row .x{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:900}
+.toast.on{opacity:1}
+footer{color:var(--muted);font-size:12px;margin:24px 0 8px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><path d="M33 6c13 0 25 9 25 23 0 16-14 29-30 29C14 58 6 49 6 38c0-9 6-14 10-20C21 10 26 6 33 6z" fill="var(--blood)"/><path d="M33 13c9 0 18 6 18 16 0 11-10 21-22 21-9 0-15-6-15-13 0-6 4-10 7-14 3-5 7-10 12-10z" fill="none" stroke="var(--fat)" stroke-width="3"/><circle cx="24" cy="38" r="6" fill="var(--fat)"/></svg>
+    <div><h1>Steak Buddy</h1><small id="sub">Edmonton flyer deals</small></div>
+    <button class="loc" id="locBtn" title="Use my location">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+      <span id="locLabel">Locating…</span>
+    </button>
+  </div>
+  <div class="filters" role="group" aria-label="Filter deals">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="beef" aria-pressed="false">Beef</button>
+    <button class="chip" data-f="pork" aria-pressed="false">Pork</button>
+    <button class="chip" data-f="budget" aria-pressed="false">Budget cuts</button>
+    <button class="chip" data-f="membership" aria-pressed="false">Membership stores</button>
+  </div>
+</header>
+
+<main>
+  <section class="view on" id="v-deals">
+    <div class="cooking"><div class="lbl">What are you cooking?</div><div class="filters" id="cutPick" role="group" aria-label="Pick a cut"></div></div>
+    <div class="sortbar" role="group" aria-label="Sort">Sort by <button data-s="price" aria-pressed="true">Lowest $/kg</button><button data-s="near" aria-pressed="false">Closest</button></div>
+    <p class="notice"><span>ⓘ</span><span id="noticeText"></span></p>
+    <div id="deals"></div>
+  </section>
+
+  <section class="view" id="v-map">
+    <div id="map"></div>
+    <p class="notice">Pins show stores with a deal that matches your filter. Green = best price for a cut. Gold = membership store.</p>
+  </section>
+
+  <section class="view" id="v-report">
+    <form id="rf" autocomplete="off">
+      <div style="font:700 18px Georgia,serif">Report a price</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:-6px">Saved on this phone only. It shows up in your Deals list.</div>
+      <label>Store<select id="rStore" required></select></label>
+      <label id="rOtherWrap" hidden>Store name<input id="rOther" placeholder="e.g. Acme Meats, 99 St"></label>
+      <label>Cut<select id="rCut" required></select></label>
+      <label>Grade (optional)<select id="rGrade"><option value="">Not shown</option><option>Prime</option><option>AAA</option><option>AA</option><option>A</option><option>Certified Angus</option><option>Grass-fed</option></select></label>
+      <label>What the label says (optional)<input id="rItem" placeholder="e.g. AAA striploin, family pack"></label>
+      <div class="two">
+        <label>Price ($)<input id="rPrice" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+        <label>Per<select id="rUnit"><option value="lb">lb</option><option value="kg">kg</option><option value="pkg">package</option></select></label>
+      </div>
+      <label id="rWtWrap" hidden>Package weight (kg)<input id="rWt" type="number" step="0.001" min="0" inputmode="decimal" placeholder="e.g. 0.85"></label>
+      <label>Good until (optional)<input id="rEnd" type="date"></label>
+      <button class="btn" type="submit">Save price</button>
+    </form>
+
+    <h3>Your reports</h3>
+    <div class="mine" id="mine"></div>
+    <div class="btns" style="margin-top:12px">
+      <button class="btn ghost" id="exp">Export JSON</button>
+      <button class="btn ghost" id="impBtn">Import JSON</button>
+      <input type="file" id="imp" accept="application/json,.json" hidden>
+    </div>
+    <footer id="foot"></footer>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-v="deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Deals</button>
+  <button role="tab" aria-selected="false" data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Map</button>
+  <button role="tab" aria-selected="false" data-v="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Report</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<!-- ==================================================================
+     DATA BLOCK - edit this to update prices.
+     price  = the advertised number;  unit = "lb", "kg" or "pkg"
+     pkgKg  = package weight in kg (only when unit is "pkg")
+     start / end = first and last day the price is valid (YYYY-MM-DD).
+     Expired prices are hidden automatically when the page loads.
+     ================================================================== -->
+<script id="DATA" type="application/json">
+{
+  "updated": "2026-11-29",
+  "source": "flipp.com, Edmonton (T5J)",
+  "refresh": "Weekly, Thursday mornings (most flyers start Thursday; T&T starts Friday; Superstore weekend deals run Thursday to Sunday).",
+  "home": [53.5461, -113.4938],
+  "cuts": {
+    "striploin": {"label": "Striploin (NY strip)", "meat": "beef", "budget": false},
+    "ribeye":    {"label": "Ribeye",               "meat": "beef", "budget": false},
+    "sirloin":   {"label": "Sirloin & tri-tip",    "meat": "beef", "budget": false},
+    "round":     {"label": "Inside round & marinating", "meat": "beef", "budget": true},
+    "siptip":    {"label": "Sirloin tip roast",    "meat": "beef", "budget": true},
+    "porkblade": {"label": "Pork blade & shoulder", "meat": "pork", "budget": true},
+    "porkloin":  {"label": "Pork loin & chops",    "meat": "pork", "budget": true}
+  },
+  "substitutes": {
+    "ribeye":    ["striploin", "sirloin"],
+    "striploin": ["ribeye", "sirloin"],
+    "sirloin":   ["striploin", "siptip"],
+    "round":     ["siptip", "sirloin"],
+    "siptip":    ["round", "sirloin"],
+    "porkblade": ["porkloin"],
+    "porkloin":  ["porkblade"]
+  },
+  "chains": {
+    "safeway":  {"name": "Safeway", "loc": [[53.6012,-113.423,"500 54A St NW, Edmonton"],[53.623,-113.605,"Alana Ct, St. Albert"],[53.521,-113.5922,"8720 156 St NW, Edmonton"],[53.4351,-113.5998,"Currents Dr NW, Edmonton"],[53.5389,-113.4251,"5821 Terrace Rd NW, Edmonton"],[53.5596,-113.5539,"111 Ave NW, Edmonton"],[53.4547,-113.5098,"2304 109 St NW, Edmonton"],[53.5105,-113.6743,"Whitemud Dr NW, Edmonton"],[53.5188,-113.5136,"10930 83 Ave NW, Edmonton"],[53.4683,-113.5884,"Falconer Rd NW, Edmonton"],[53.5983,-113.4905,"9499 137 Ave NW, Edmonton"],[53.5471,-113.5183,"104 Ave NW, Edmonton"],[53.5415,-113.5327,"Jasper Ave NW, Edmonton"],[53.5342,-113.6182,"9710 170 St NW, Edmonton"],[53.5024,-113.6298,"6655 178 St NW, Edmonton"],[53.519,-113.4575,"8330 82 St NW, Edmonton"],[53.487,-113.5132,"5015 111 St NW, Edmonton"],[53.6451,-113.6255,"St. Albert Trail, St. Albert"],[53.5291,-113.2932,"2020 Granada Blvd, Sherwood Park"]]},
+    "sobeys":   {"name": "Sobeys", "loc": [[53.4536,-113.4216,"5011 23 Ave NW, Edmonton"],[53.5977,-113.3887,"13504 Victoria Trail NW, Edmonton"],[53.4242,-113.4252,"5309 Ellerslie Rd SW, Edmonton"],[53.4229,-113.5144,"1109 James Mowatt Trail SW, Edmonton"],[53.6283,-113.4892,"167 Ave NW, Edmonton"],[53.6272,-113.4144,"165 Ave NW, Edmonton"],[53.4735,-113.3912,"3819 34 St NW, Edmonton"],[53.6153,-113.5144,"153 Ave NW, Edmonton"],[53.4598,-113.4304,"Youville Dr W NW, Edmonton"],[53.6311,-113.5391,"Rapperswill Dr NW, Edmonton"],[53.6437,-113.6285,"Liberton Dr, St. Albert"],[53.5129,-113.2714,"688 Wye Rd, Sherwood Park"]]},
+    "saveon":   {"name": "Save-On-Foods", "loc": [[53.6214,-113.6127,"St. Albert Trail, St. Albert"],[53.4955,-113.6678,"6260 199 St NW, Edmonton"],[53.6218,-113.4885,"160 Ave NW, Edmonton"],[53.4229,-113.4759,"91 St SW, Edmonton"],[53.4554,-113.3804,"2390 24 St NW, Edmonton"],[53.6156,-113.5435,"153 Ave NW, Edmonton"],[53.412,-113.5674,"Hays Ridge Dr SW, Edmonton"],[53.5297,-113.6864,"94 Ave NW, Edmonton"],[53.6272,-113.4091,"4805 167 Ave NW, Edmonton"],[53.5624,-113.4661,"8124 112 Ave NW, Edmonton"],[53.5146,-113.497,"78 Ave NW, Edmonton"],[53.5426,-113.5092,"10180 109 St NW, Edmonton"],[53.5455,-113.6118,"Mayfield Rd NW, Edmonton"],[53.4257,-113.5194,"Ellerslie Rd SW, Edmonton"],[53.4527,-113.5645,"Rabbit Hill Rd NW, Edmonton"],[53.4657,-113.4938,"3361 Calgary Trail NW, Edmonton"],[53.6616,-113.6328,"St. Albert Trail (Jensen Lakes), St. Albert"],[53.5582,-113.2742,"Appleton Way, Sherwood Park"],[53.5436,-113.3166,"Broadway Blvd, Sherwood Park"],[53.5133,-113.3163,"81 Fir St, Sherwood Park"]]},
+    "rcss":     {"name": "Real Canadian Superstore", "loc": [[53.5402,-113.6212,"175 St NW, Edmonton"],[53.4809,-113.3744,"4410 17 St NW, Edmonton"],[53.4084,-113.5371,"119A St SW, Edmonton"],[53.4371,-113.6176,"Windermere Way SW, Edmonton"],[53.5993,-113.4114,"4950 137 Ave NW, Edmonton"],[53.4523,-113.4813,"9711 23 Ave NW, Edmonton"],[53.4862,-113.4935,"4821 Calgary Trail NW, Edmonton"],[53.6015,-113.537,"140 Ave NW, Edmonton"],[53.5648,-113.5216,"11541 Kingsway NW, Edmonton"],[53.6208,-113.6039,"101 St. Albert Trail, St. Albert"],[53.4274,-113.4247,"615 54 St SW, Edmonton"],[53.5426,-113.2928,"410 Baseline Rd, Sherwood Park"]]},
+    "nofrills": {"name": "No Frills", "loc": [[53.4561,-113.4317,"28 Ave NW, Edmonton"],[53.6156,-113.4902,"97 St NW, Edmonton"],[53.6299,-113.4296,"McConachie Way NW, Edmonton"],[53.5692,-113.3947,"34 St NW, Edmonton"],[53.4642,-113.4933,"31 Ave NW, Edmonton"],[53.5401,-113.623,"17515 175 St NW, Edmonton"],[53.4754,-113.5273,"11405 40 Ave NW, Edmonton"],[53.5155,-113.4999,"79 Ave NW, Edmonton"],[53.6013,-113.4481,"Londonderry Mall, Edmonton"],[53.5421,-113.5809,"10126 150 St NW, Edmonton"],[53.5717,-113.4982,"11850 103 St NW, Edmonton"]]},
+    "yig":      {"name": "Your Independent Grocer", "loc": [[53.6686,-113.632,"925 St. Albert Trail, St. Albert"]]},
+    "loblaws":  {"name": "Loblaws", "loc": [[53.5448,-113.4977,"103 Ave NW (City Market), Edmonton"],[53.5475,-113.5294,"12060 104 Ave NW, Edmonton"]]},
+    "freshco":  {"name": "FreshCo", "loc": [[53.4714,-113.4517,"100 38 Ave NW, Edmonton"],[53.6135,-113.4022,"153 Ave NW, Edmonton"],[53.6007,-113.5446,"137 Ave NW, Edmonton"],[53.4546,-113.3677,"2355 17 St NW, Edmonton"],[53.5243,-113.6699,"Webber Greens Dr NW, Edmonton"],[53.5715,-113.4663,"8118 118 Ave NW, Edmonton"],[53.4522,-113.5152,"2011 111 St NW, Edmonton"],[53.4091,-113.6118,"16705 Rabbit Hill Rd SW, Edmonton"],[53.4773,-113.6739,"20141 Lessard Rd NW, Edmonton"],[53.5397,-113.5809,"100 Ave NW, Edmonton"]]},
+    "iga":      {"name": "IGA", "loc": [[53.5764,-113.4667,"Cliff's IGA, 122 Ave NW, Edmonton"]]},
+    "walmart":  {"name": "Walmart", "loc": [[53.4386,-113.6001,"6110 Currents Dr NW, Edmonton"],[53.4402,-113.4819,"1203 Parsons Rd NW, Edmonton"],[53.5387,-113.6441,"186 St NW, Edmonton"],[53.479,-113.363,"775 Tamarack Way NW, Edmonton"],[53.6319,-113.5434,"16940 127 St NW, Edmonton"],[53.4222,-113.4194,"110 Watt Common SW, Edmonton"],[53.5638,-113.5059,"Kingsway, Edmonton"],[53.4754,-113.4945,"3931 Calgary Trail NW, Edmonton"],[53.5395,-113.4208,"5004 98 Ave NW, Edmonton"],[53.5977,-113.487,"9499 137 Ave NW, Edmonton"],[53.6594,-113.6349,"Villeneuve Rd, St. Albert"],[53.5689,-113.2791,"Emerald Dr, Sherwood Park"]]},
+    "tt":       {"name": "T&T Supermarket", "loc": [[53.601,-113.4876,"138 Ave NW, Edmonton"],[53.469,-113.4945,"3451 Calgary Trail NW, Edmonton"],[53.5235,-113.6239,"8882 170 St NW, Edmonton"]]},
+    "hmart":    {"name": "H Mart", "loc": [[53.4708,-113.4945,"3803 Calgary Trail NW, Edmonton"],[53.519,-113.5205,"83 Ave NW, Edmonton"]]},
+    "costco":   {"name": "Costco", "membership": true, "loc": [[53.6121,-113.3974,"285 Ebbers Blvd NW, Edmonton"],[53.5095,-113.685,"7259 Gallinger Loop NW, Edmonton"],[53.4559,-113.4698,"2616 91 St NW, Edmonton"],[53.5958,-113.4169,"13650 50 St NW, Edmonton"],[53.5789,-113.58,"149 St NW, Edmonton"],[53.6718,-113.6355,"Neil Ross Rd, St. Albert"],[53.5467,-113.3174,"Broadway Cres, Sherwood Park"]]},
+    "tgp":      {"name": "The Grocery People (TGP)", "membership": true, "note": "Wholesale/membership; store location not mapped yet", "loc": []}
+  },
+  "deals": [
+    {"chain":"loblaws","cut":"striploin","item":"Striploin steak","price":12.88,"unit":"lb","start":"2026-11-26","end":"2026-11-29","note":"Thu–Sun deal"},
+    {"chain":"yig","cut":"striploin","item":"Striploin steak","price":12.88,"unit":"lb","start":"2026-11-26","end":"2026-11-29","note":"Thu–Sun deal"},
+    {"chain":"rcss","cut":"striploin","item":"PC striploin steak","grade":"Certified Angus","price":28.00,"unit":"lb","start":"2026-11-26","end":"2026-12-02","note":"Club size"},
+    {"chain":"saveon","cut":"ribeye","item":"Rib eye steak","price":29.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"tgp","cut":"sirloin","item":"Boneless beef tri-tip bottom sirloin roast or steak","price":8.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"iga","cut":"sirloin","item":"Top sirloin roasts","grade":"AAA","price":12.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"iga","cut":"sirloin","item":"Top sirloin medallions","price":14.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"safeway","cut":"sirloin","item":"Bottom sirloin tri-tip oven roast or family size grilling steak","price":14.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"sobeys","cut":"sirloin","item":"Bottom sirloin tri-tip oven roast or family size grilling steak","price":14.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"safeway","cut":"round","item":"Inside round oven roast or family size marinating steak","price":6.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"sobeys","cut":"round","item":"Inside round oven roast or family size marinating steak","price":6.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"safeway","cut":"round","item":"Whole boneless eye of round","price":7.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"sobeys","cut":"round","item":"Whole boneless eye of round","price":7.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"hmart","cut":"round","item":"Beef eye round, shabu sliced","price":12.43,"unit":"lb","start":"2026-11-27","end":"2026-12-03"},
+    {"chain":"saveon","cut":"round","item":"Outside round oven roast","price":12.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"walmart","cut":"siptip","item":"Your Fresh Market sirloin tip roast","grade":"AAA","price":10.88,"unit":"lb","start":"2026-11-12","end":"2026-12-09"},
+    {"chain":"freshco","cut":"siptip","item":"Angus sirloin tip oven roast","grade":"AA or higher","price":12.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02","note":"Scene+ price"},
+    {"chain":"tt","cut":"porkblade","item":"Pork shoulder butt","price":4.47,"unit":"lb","start":"2026-11-27","end":"2026-12-03"},
+    {"chain":"iga","cut":"porkblade","item":"Pork shoulder blade steaks","price":4.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"rcss","cut":"porkblade","item":"Pork shoulder blade steaks","price":5.00,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"iga","cut":"porkblade","item":"Boneless pork shoulder blade roasts","price":5.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"nofrills","cut":"porkloin","item":"Pork half loin","price":2.49,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"iga","cut":"porkloin","item":"Boneless pork loin centre cut chops","price":2.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"tgp","cut":"porkloin","item":"Pork tenderloin","price":3.29,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"walmart","cut":"porkloin","item":"Maple Leaf Prime pork tenderloin","price":5.97,"unit":"lb","start":"2026-11-26","end":"2026-12-02","note":"Rollback"}
+  ]
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+"use strict";
+var D = JSON.parse(document.getElementById('DATA').textContent);
+var LB_PER_KG = 2.20462;
+var KEY_REPORTS = 'steakbuddy.reports.v1', KEY_POS = 'steakbuddy.pos', KEY_FILTER = 'steakbuddy.filter';
+var $ = function(s){return document.querySelector(s)};
+var store = {
+  get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addDays(s,n){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function fmtDay(s){return new Date(s+'T12:00:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})}
+function money(n){return '$'+n.toFixed(2)}
+function perKg(d){
+  if(d.unit==='kg')return d.price;
+  if(d.unit==='lb')return d.price*LB_PER_KG;
+  if(d.unit==='pkg'&&d.pkgKg>0)return d.price/d.pkgKg;
+  return null;
+}
+function km(a,b){var R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r;var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)*Math.sin(dg/2);return 2*R*Math.asin(Math.sqrt(x))}
+
+var TODAY = todayStr();
+var pos = store.get(KEY_POS,null);           // {lat,lng,label}
+var filter = store.get(KEY_FILTER,'all');
+var reports = store.get(KEY_REPORTS,[]);
+
+// ---- Build the deal list: flyer deals + personal reports, expired ones dropped ----
+function allDeals(){
+  var list = D.deals.map(function(d){return Object.assign({src:'flyer'},d)});
+  reports.forEach(function(r){
+    list.push({src:'you',id:r.id,chain:r.chain,storeName:r.storeName,cut:r.cut,grade:r.grade,item:r.item||'Your report',price:r.price,unit:r.unit,pkgKg:r.pkgKg,start:r.date,end:r.end||addDays(r.date,7)});
+  });
+  return list.filter(function(d){return d.end>=TODAY && D.cuts[d.cut] && perKg(d)!=null});
+}
+function chainOf(d){return D.chains[d.chain]||{name:d.storeName||'Other store',loc:[]}}
+function nearest(c){
+  if(!pos||!c.loc||!c.loc.length)return null;
+  var best=null;c.loc.forEach(function(l){var k=km([pos.lat,pos.lng],l);if(!best||k<best.km)best={km:k,loc:l}});return best;
+}
+function passes(d){
+  var cut=D.cuts[d.cut], c=chainOf(d);
+  if(filter==='beef')return cut.meat==='beef';
+  if(filter==='pork')return cut.meat==='pork';
+  if(filter==='budget')return cut.budget;
+  if(filter==='membership')return !!c.membership;
+  return true;
+}
+
+// ---- Deals view ----
+var NEAR_KM = 10;   // "Best near you" radius
+var sortBy = store.get('steakbuddy.sort','price');
+function nearestOf(locs){
+  if(!pos||!locs.length)return null;
+  var best=null;locs.forEach(function(l){var k=km([pos.lat,pos.lng],l);if(!best||k<best.km)best={km:k,loc:l}});return best;
+}
+// Same flyer deal at several chains (e.g. Safeway + Sobeys) becomes one row.
+function mergeRows(list){
+  var out=[],seen={};
+  list.forEach(function(d){
+    if(d.src!=='flyer'){out.push(Object.assign({chainKeys:[d.chain]},d));return}
+    var key=[d.cut,d.price,d.unit,d.start,d.end,(d.grade||''),d.item.toLowerCase()].join('|');
+    if(seen[key]){seen[key].chainKeys.push(d.chain);return}
+    seen[key]=Object.assign({chainKeys:[d.chain]},d);out.push(seen[key]);
+  });
+  out.forEach(function(r){
+    var cs=r.chainKeys.map(function(k){return D.chains[k]}).filter(Boolean);
+    r._name=cs.length?cs.map(function(c){return c.name}).join(' · '):(r.storeName||'Other store');
+    r._mem=cs.some(function(c){return c.membership});
+    r._noLoc=cs.length&&cs.every(function(c){return !c.loc.length});
+    var n=nearestOf([].concat.apply([],cs.map(function(c){return c.loc})));
+    r._km=n?n.km:null; r._addr=n?(cs.length>1?D.chains[r.chainKeys.filter(function(k){return D.chains[k].loc.indexOf(n.loc)>=0})[0]].name+', ':'')+n.loc[2]:'';
+    r._kg=perKg(r); r._live=r.start<=TODAY;
+  });
+  return out;
+}
+function renderDeals(){
+  var deals=allDeals().filter(passes);
+  var byCut={};deals.forEach(function(d){(byCut[d.cut]=byCut[d.cut]||[]).push(d)});
+  var html='';
+  var order=Object.keys(D.cuts), subs=[];
+  if(cooking&&D.cuts[cooking]){order=[cooking];subs=(D.substitutes&&D.substitutes[cooking])||[]}
+  function section(k,isSub){
+    if(!byCut[k]){ if(!isSub)html+='<section class="cut"><h2>'+esc(D.cuts[k].label)+'</h2><div class="empty" style="padding:14px">No current deals for this cut'+(filter!=='all'?' with this filter':'')+'.</div></section>';return }
+    var rows=mergeRows(byCut[k]);
+    var dk=function(r){return r._km==null?9999:r._km};
+    rows.sort(sortBy==='near'
+      ? function(a,b){return (b._live-a._live)||(dk(a)-dk(b))||(a._kg-b._kg)}
+      : function(a,b){return (b._live-a._live)||(a._kg-b._kg)||(dk(a)-dk(b))});
+    var live=rows.filter(function(r){return r._live});
+    var bestKg=live.length?Math.min.apply(null,live.map(function(r){return r._kg})):null;
+    var near=live.filter(function(r){return r._km!=null&&r._km<=NEAR_KM});
+    var nearKg=near.length?Math.min.apply(null,near.map(function(r){return r._kg})):null;
+    var cut=D.cuts[k];
+    html+='<section class="cut"><h2>'+esc(cut.label)+' <span class="tag'+(cut.meat==='pork'?' pork':'')+'">'+cut.meat+(cut.budget?' · budget':'')+'</span></h2><div class="rows">';
+    rows.forEach(function(d){
+      var isBest=d._live&&Math.abs(d._kg-bestKg)<0.005;
+      var isNear=!isBest&&d._live&&nearKg!=null&&d._km!=null&&d._km<=NEAR_KM&&Math.abs(d._kg-nearKg)<0.005;
+      var badges=(isBest?'<span class="badge best">Best</span>':'')+(isNear?'<span class="badge near">Best near you</span>':'')+(d._mem?'<span class="badge mem">Membership</span>':'')+(d.src==='you'?'<span class="badge you">Your report</span>':'');
+      var dist=d._km!=null?d._km.toFixed(1)+' km':(d._noLoc?'location not mapped':'');
+      var when=d._live?('ends '+fmtDay(d.end)):('starts '+fmtDay(d.start));
+      var meta=[dist,when,d.note].filter(Boolean).join(' · ');
+      var lb = d.unit==='pkg' ? money(d.price)+' / pkg ('+d.pkgKg+' kg)' : money(d._kg/LB_PER_KG)+' / lb';
+      html+='<div class="row'+(isBest?' best':'')+(isNear?' nearbest':'')+'"><div class="store">'+esc(d._name)+' '+badges+'</div>'+
+        '<div class="price"><div class="kg">'+money(d._kg)+'<span>/kg</span></div><div class="lb">'+lb+'</div></div>'+
+        '<div class="item">'+(d.grade?'<span class="grade">'+esc(d.grade)+'</span> ':'')+esc(d.item)+'</div><div class="meta">'+esc(meta)+(d._addr?'<br>Nearest: '+esc(d._addr):'')+'</div></div>';
+    });
+    html+='</div></section>';
+  }
+  order.forEach(function(k){section(k,false)});
+  var shown=subs.filter(function(k){return byCut[k]});
+  if(shown.length){html+='<div class="subhead">Close substitutes for '+esc(D.cuts[cooking].label.toLowerCase())+'</div>';shown.forEach(function(k){section(k,true)})}
+  $('#deals').innerHTML=html||'<div class="empty">No current deals match this filter.<br>Try "All", or report a price you\'ve seen.</div>';
+  $('#noticeText').textContent='Flyer-advertised prices; confirm in store. Updated '+fmtDay(D.updated)+' from '+D.source+'. Expired deals are hidden.';
+}
+var cooking = store.get('steakbuddy.cooking','');
+function renderPicker(){
+  $('#cutPick').innerHTML='<button class="chip" data-c="" aria-pressed="'+(!cooking)+'">All cuts</button>'+Object.keys(D.cuts).map(function(k){return '<button class="chip" data-c="'+k+'" aria-pressed="'+(cooking===k)+'">'+esc(D.cuts[k].label.replace(/ \(.*\)/,''))+'</button>'}).join('');
+  document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){cooking=b.dataset.c;store.set('steakbuddy.cooking',cooking);renderPicker();renderDeals()})});
+}
+function setSort(v){sortBy=v;store.set('steakbuddy.sort',v);document.querySelectorAll('[data-s]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.s===v)});renderDeals()}
+document.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('click',function(){setSort(b.dataset.s)})});
+
+// ---- Map view ----
+var map=null, layer=null, meMarker=null;
+function icon(cls){return L.divIcon({className:'',html:'<div class="pin '+cls+'"></div>',iconSize:[26,26],iconAnchor:[13,26],popupAnchor:[0,-24]})}
+function renderMap(){
+  if(typeof L==='undefined'){$('#map').innerHTML='<div class="empty">The map needs an internet connection.</div>';return}
+  if(!map){
+    map=L.map('map',{zoomControl:true}).setView(pos?[pos.lat,pos.lng]:D.home,12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+    layer=L.layerGroup().addTo(map);
+  }
+  layer.clearLayers();
+  var deals=allDeals().filter(passes).filter(function(d){return d.start<=TODAY});
+  var best={};deals.forEach(function(d){var k=perKg(d);if(best[d.cut]==null||k<best[d.cut])best[d.cut]=k});
+  var byChain={};deals.forEach(function(d){if(D.chains[d.chain])(byChain[d.chain]=byChain[d.chain]||[]).push(d)});
+  Object.keys(byChain).forEach(function(ck){
+    var c=D.chains[ck], ds=byChain[ck].sort(function(a,b){return perKg(a)-perKg(b)});
+    var hasBest=ds.some(function(d){return Math.abs(perKg(d)-best[d.cut])<0.005});
+    var body=ds.map(function(d){var b=Math.abs(perKg(d)-best[d.cut])<0.005;return (b?'★ ':'')+esc(D.cuts[d.cut].label)+': <b>'+money(perKg(d))+'/kg</b> ('+money(perKg(d)/LB_PER_KG)+'/lb)<br><span style="color:#777">'+esc(d.item)+' · ends '+fmtDay(d.end)+'</span>'}).join('<br>');
+    c.loc.forEach(function(l){
+      L.marker([l[0],l[1]],{icon:icon(hasBest?'best':(c.membership?'mem':''))}).bindPopup('<b>'+esc(c.name)+'</b><br><span style="color:#777">'+esc(l[2])+'</span><br><br>'+body+'<br><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+l[0]+','+l[1]+'">Directions</a>').addTo(layer);
+    });
+  });
+  if(pos){
+    if(meMarker)meMarker.remove();
+    meMarker=L.marker([pos.lat,pos.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:1000}).bindPopup('You are here').addTo(map);
+  }
+  setTimeout(function(){map.invalidateSize()},50);
+}
+
+// ---- Location ----
+function setLoc(p){pos=p;store.set(KEY_POS,p);$('#locLabel').textContent=p.label;renderDeals();if(map){renderMap();map.setView([p.lat,p.lng],12)}}
+function locate(manual){
+  if(!navigator.geolocation){if(!pos)setLoc({lat:D.home[0],lng:D.home[1],label:'Downtown'});return}
+  $('#locLabel').textContent='Locating…';
+  navigator.geolocation.getCurrentPosition(function(g){setLoc({lat:g.coords.latitude,lng:g.coords.longitude,label:'Near me'})},
+    function(){ if(pos&&!manual){$('#locLabel').textContent=pos.label;return}
+      setLoc({lat:D.home[0],lng:D.home[1],label:'Downtown'}); if(manual)toast('Location is off. Showing distances from downtown Edmonton.')},
+    {enableHighAccuracy:false,timeout:8000,maximumAge:600000});
+}
+$('#locBtn').addEventListener('click',function(){locate(true)});
+
+// ---- Filters & tabs ----
+function setFilter(f){filter=f;store.set(KEY_FILTER,f);document.querySelectorAll('.chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===f)});renderDeals();if(map)renderMap()}
+document.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){setFilter(b.dataset.f)})});
+function show(v){
+  document.querySelectorAll('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.v===v)});
+  document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});
+  $('.filters').style.display=v==='report'?'none':'';
+  if(v==='map')renderMap(); if(v==='report')renderMine();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
+
+// ---- Report a price ----
+var rs=$('#rStore');
+rs.innerHTML=Object.keys(D.chains).map(function(k){return '<option value="'+k+'">'+esc(D.chains[k].name)+'</option>'}).sort().join('')+'<option value="_other">Independent butcher or other store…</option>';
+$('#rCut').innerHTML=Object.keys(D.cuts).map(function(k){return '<option value="'+k+'">'+esc(D.cuts[k].label)+'</option>'}).join('');
+rs.addEventListener('change',function(){$('#rOtherWrap').hidden=rs.value!=='_other'});
+$('#rUnit').addEventListener('change',function(){$('#rWtWrap').hidden=$('#rUnit').value!=='pkg'});
+$('#rf').addEventListener('submit',function(e){
+  e.preventDefault();
+  var unit=$('#rUnit').value, wt=parseFloat($('#rWt').value), price=parseFloat($('#rPrice').value);
+  if(!(price>0)){toast('Enter a price.');return}
+  if(unit==='pkg'&&!(wt>0)){toast('Enter the package weight so we can work out $/kg.');return}
+  var other=rs.value==='_other';
+  var r={id:Date.now().toString(36),chain:other?'_other':rs.value,storeName:other?($('#rOther').value.trim()||'Other store'):undefined,cut:$('#rCut').value,grade:$('#rGrade').value||undefined,item:$('#rItem').value.trim(),price:price,unit:unit,pkgKg:unit==='pkg'?wt:undefined,date:TODAY,end:$('#rEnd').value||undefined};
+  reports.push(r);
+  if(!store.set(KEY_REPORTS,reports))toast('Saved for now, but this browser won\'t keep it after you close the page.');else toast('Saved. It\'s in your Deals list for 7 days.');
+  e.target.reset();$('#rOtherWrap').hidden=true;$('#rWtWrap').hidden=true;
+  renderMine();renderDeals();
+});
+function renderMine(){
+  var html=reports.slice().reverse().map(function(r){
+    var d={price:r.price,unit:r.unit,pkgKg:r.pkgKg},k=perKg(d);
+    var name=r.chain==='_other'?r.storeName:(D.chains[r.chain]||{}).name;
+    var exp=(r.end||addDays(r.date,7))<TODAY;
+    return '<div class="row"><div class="store">'+esc(name)+(exp?' <span class="badge">Expired</span>':'')+'</div><div class="price"><div class="kg">'+(k?money(k):'')+'<span>/kg</span></div></div><div class="item">'+esc((D.cuts[r.cut]||{}).label||r.cut)+(r.grade?' · '+esc(r.grade):'')+(r.item?' · '+esc(r.item):'')+'</div><div class="meta">Reported '+fmtDay(r.date)+' · <button class="x" data-del="'+esc(r.id)+'">Delete</button></div></div>';
+  }).join('');
+  $('#mine').innerHTML=html?'<div class="rows">'+html+'</div>':'<div class="empty" style="padding:16px">No reports yet.</div>';
+  document.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){reports=reports.filter(function(r){return r.id!==b.dataset.del});store.set(KEY_REPORTS,reports);renderMine();renderDeals()})});
+}
+$('#exp').addEventListener('click',function(){
+  var blob=new Blob([JSON.stringify({app:'steak-buddy',version:1,exported:new Date().toISOString(),reports:reports},null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='steak-buddy-reports-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();
+});
+$('#impBtn').addEventListener('click',function(){$('#imp').click()});
+$('#imp').addEventListener('change',function(e){
+  var f=e.target.files[0];if(!f)return;var fr=new FileReader();
+  fr.onload=function(){try{
+    var j=JSON.parse(fr.result),list=Array.isArray(j)?j:j.reports;if(!Array.isArray(list))throw 0;
+    var ids={};reports.forEach(function(r){ids[r.id]=1});var n=0;
+    list.forEach(function(r){if(r&&r.id&&!ids[r.id]&&r.cut&&r.price>0&&r.unit&&r.date){reports.push(r);n++}});
+    store.set(KEY_REPORTS,reports);renderMine();renderDeals();toast('Imported '+n+' report'+(n===1?'':'s')+'.');
+  }catch(err){toast('That file isn\'t a Steak Buddy export.')}};
+  fr.readAsText(f);e.target.value='';
+});
+$('#foot').innerHTML='Prices are flyer-advertised; confirm in store. Data refresh: '+esc(D.refresh)+'<br>Map data &copy; OpenStreetMap contributors.';
+
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},3200)}
+
+// ---- Start ----
+renderPicker();setFilter(filter);setSort(sortBy);
+if(pos)$('#locLabel').textContent=pos.label;
+locate(false);
+if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
+})();
+</script>
+</body>
+</html>

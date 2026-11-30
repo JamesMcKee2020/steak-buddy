@@ -1,0 +1,6 @@
+# Never commit personal price exports or local notes
+*.json
+!manifest.webmanifest
+.DS_Store
+notes/
+private/

@@ -1,0 +1,15 @@
+{
+  "name": "Steak Buddy",
+  "short_name": "Steak Buddy",
+  "description": "Best flyer prices on steak and pork cuts near you in Edmonton.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5eee2",
+  "theme_color": "#6b1d1d",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
