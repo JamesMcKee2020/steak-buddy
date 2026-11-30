@@ -18,13 +18,13 @@
 :root{
   --paper:#f5eee2; --card:#fffaf2; --ink:#2b2220; --muted:#7a6a62; --line:#e4d6c3;
   --blood:#6b1d1d; --blood-2:#8e2a22; --fat:#f0dcc0; --gold:#b9852b; --best:#2f6b3a;
-  --pork:#a3485a; --chip:#efe3d1;
+  --pork:#a3485a; --chip:#efe3d1; --halal:#1d6470; --butcher:#5b4636;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --paper:#1d1715; --card:#28201d; --ink:#f3e8dc; --muted:#b4a296; --line:#3d322d;
     --blood:#c9584a; --blood-2:#e0715f; --fat:#4a3a30; --gold:#d9a54a; --best:#6cbf7b;
-    --pork:#e08a9b; --chip:#342a26;
+    --pork:#e08a9b; --chip:#342a26; --halal:#4fb3c2; --butcher:#a8876b;
   }
 }
 *{box-sizing:border-box}
@@ -36,7 +36,9 @@ header{position:sticky;top:0;z-index:500;background:var(--paper);border-bottom:1
 .brand{display:flex;align-items:center;gap:10px}
 .brand h1{margin:0;font:700 24px/1 Georgia,serif;letter-spacing:-.3px;color:var(--blood)}
 .brand small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-.loc{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer}
+.loc{white-space:nowrap;flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 9px;font-size:12.5px;cursor:pointer}
+.brand h1{white-space:nowrap}
+@media (max-width:400px){.brand h1{font-size:21px}.brand small{font-size:11px}.brand{gap:7px}}
 .filters{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
@@ -60,6 +62,21 @@ main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;mar
 .badge{font:700 10.5px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;padding:3px 6px;border-radius:5px;background:var(--chip);color:var(--muted)}
 .badge.best{background:var(--best);color:#fff}
 .badge.mem{background:var(--gold);color:#fff}
+.badge.butcher{background:var(--butcher);color:#fff}
+.pin.butcher{background:var(--butcher)}
+.badge.halal{background:var(--halal);color:#fff}
+.loc.diet{margin-left:0}
+.loc.diet[aria-expanded="true"],.loc.diet.on{border-color:var(--halal);color:var(--halal);font-weight:600}
+.brand .loc:first-of-type{margin-left:auto}
+.dietpanel{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.dp-title{font:700 16px Georgia,serif}.dp-title span{display:block;font:400 12px system-ui,sans-serif;color:var(--muted);margin-top:2px}
+.tog{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
+.tog input{width:20px;height:20px;accent-color:var(--halal)}
+.tog small{color:var(--muted)}
+.dp-note{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.pin.halal{background:var(--halal)}
+.shops .row .store{font-size:14.5px}
+.shops a,.leaflet-popup-content a{color:var(--blood)}
 .badge.near{background:var(--blood-2);color:#fff}
 .grade{display:inline-block;font:700 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-radius:4px;padding:2px 4px;color:var(--ink);background:var(--chip)}
 .cooking{margin-top:12px}.cooking .lbl{font:700 15px Georgia,serif}.cooking .filters{padding-top:6px}
@@ -104,16 +121,28 @@ footer a{color:inherit}
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><path d="M33 6c13 0 25 9 25 23 0 16-14 29-30 29C14 58 6 49 6 38c0-9 6-14 10-20C21 10 26 6 33 6z" fill="var(--blood)"/><path d="M33 13c9 0 18 6 18 16 0 11-10 21-22 21-9 0-15-6-15-13 0-6 4-10 7-14 3-5 7-10 12-10z" fill="none" stroke="var(--fat)" stroke-width="3"/><circle cx="24" cy="38" r="6" fill="var(--fat)"/></svg>
     <div><h1>Steak Buddy</h1><small id="sub">Edmonton flyer deals</small></div>
+    <button class="loc diet" id="dietBtn" aria-expanded="false" title="My diet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="dietLabel">Diet</span></button>
     <button class="loc" id="locBtn" title="Use my location">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
       <span id="locLabel">Locating…</span>
     </button>
   </div>
+  <div class="dietpanel" id="dietPanel" hidden>
+    <div class="dp-title">My diet <span>Saved on this phone. Hides deals everywhere.</span></div>
+    <label class="tog"><input type="checkbox" id="dNoPork"> I don't eat pork</label>
+    <label class="tog"><input type="checkbox" id="dNoBeef"> I don't eat beef</label>
+    <label class="tog"><input type="checkbox" id="dHalal"> Halal only <small>(also hides pork)</small></label>
+    <p class="dp-note">Halal means the product label says halal, or the store calls itself a halal meat shop. We don't check certification, so ask in store.</p>
+  </div>
   <div class="filters" role="group" aria-label="Filter deals">
     <button class="chip" data-f="all" aria-pressed="true">All</button>
     <button class="chip" data-f="beef" aria-pressed="false">Beef</button>
-    <button class="chip" data-f="pork" aria-pressed="false">Pork</button>
+    <button class="chip" data-f="chicken" aria-pressed="false">Chicken</button>
+    <button class="chip" data-f="lambgoat" aria-pressed="false">Lamb &amp; goat</button>
+    <button class="chip" data-f="halal" aria-pressed="false">Halal</button>
+    <button class="chip" data-f="butcher" aria-pressed="false">Local butchers</button>
     <button class="chip" data-f="budget" aria-pressed="false">Budget cuts</button>
+    <button class="chip" data-f="pork" aria-pressed="false">Pork</button>
     <button class="chip" data-f="membership" aria-pressed="false">Membership stores</button>
   </div>
 </header>
@@ -128,7 +157,7 @@ footer a{color:inherit}
 
   <section class="view" id="v-map">
     <div id="map"></div>
-    <p class="notice">Pins show stores with a deal that matches your filter. Green = best price for a cut. Gold = membership store.</p>
+    <p class="notice">Pins show stores with a deal that matches your filter. Green = best price for a cut. Teal = halal meat shop. Brown = local butcher. Gold = membership store.</p>
   </section>
 
   <section class="view" id="v-report">
@@ -138,6 +167,7 @@ footer a{color:inherit}
       <label>Store<select id="rStore" required></select></label>
       <label id="rOtherWrap" hidden>Store name<input id="rOther" placeholder="e.g. Acme Meats, 99 St"></label>
       <label>Cut<select id="rCut" required></select></label>
+      <label class="tog" style="color:var(--ink)"><input type="checkbox" id="rHalal"> Label or store says halal</label>
       <label>Grade (optional)<select id="rGrade"><option value="">Not shown</option><option>Prime</option><option>AAA</option><option>AA</option><option>A</option><option>Certified Angus</option><option>Grass-fed</option></select></label>
       <label>What the label says (optional)<input id="rItem" placeholder="e.g. AAA striploin, family pack"></label>
       <div class="two">
@@ -176,7 +206,7 @@ footer a{color:inherit}
      ================================================================== -->
 <script id="DATA" type="application/json">
 {
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "source": "flipp.com, Edmonton (T5J)",
   "refresh": "Weekly, Thursday mornings (most flyers start Thursday; T&T starts Friday; Superstore weekend deals run Thursday to Sunday).",
   "home": [53.5461, -113.4938],
@@ -186,6 +216,11 @@ footer a{color:inherit}
     "sirloin":   {"label": "Sirloin & tri-tip",    "meat": "beef", "budget": false},
     "round":     {"label": "Inside round & marinating", "meat": "beef", "budget": true},
     "siptip":    {"label": "Sirloin tip roast",    "meat": "beef", "budget": true},
+    "stew":      {"label": "Stewing beef",         "meat": "beef", "budget": true},
+    "chxbreast": {"label": "Chicken breast",       "meat": "chicken", "budget": true},
+    "chxleg":    {"label": "Chicken thighs, legs & whole", "meat": "chicken", "budget": true},
+    "lamb":      {"label": "Lamb chops & shanks",  "meat": "lamb", "budget": false},
+    "goat":      {"label": "Goat (bone-in)",       "meat": "goat", "budget": false},
     "porkblade": {"label": "Pork blade & shoulder", "meat": "pork", "budget": true},
     "porkloin":  {"label": "Pork loin & chops",    "meat": "pork", "budget": true}
   },
@@ -193,8 +228,13 @@ footer a{color:inherit}
     "ribeye":    ["striploin", "sirloin"],
     "striploin": ["ribeye", "sirloin"],
     "sirloin":   ["striploin", "siptip"],
-    "round":     ["siptip", "sirloin"],
+    "round":     ["siptip", "stew"],
     "siptip":    ["round", "sirloin"],
+    "stew":      ["round", "goat"],
+    "chxbreast": ["chxleg"],
+    "chxleg":    ["chxbreast"],
+    "lamb":      ["goat"],
+    "goat":      ["lamb", "stew"],
     "porkblade": ["porkloin"],
     "porkloin":  ["porkblade"]
   },
@@ -212,6 +252,30 @@ footer a{color:inherit}
     "tt":       {"name": "T&T Supermarket", "loc": [[53.601,-113.4876,"138 Ave NW, Edmonton"],[53.469,-113.4945,"3451 Calgary Trail NW, Edmonton"],[53.5235,-113.6239,"8882 170 St NW, Edmonton"]]},
     "hmart":    {"name": "H Mart", "loc": [[53.4708,-113.4945,"3803 Calgary Trail NW, Edmonton"],[53.519,-113.5205,"83 Ave NW, Edmonton"]]},
     "costco":   {"name": "Costco", "membership": true, "loc": [[53.6121,-113.3974,"285 Ebbers Blvd NW, Edmonton"],[53.5095,-113.685,"7259 Gallinger Loop NW, Edmonton"],[53.4559,-113.4698,"2616 91 St NW, Edmonton"],[53.5958,-113.4169,"13650 50 St NW, Edmonton"],[53.5789,-113.58,"149 St NW, Edmonton"],[53.6718,-113.6355,"Neil Ross Rd, St. Albert"],[53.5467,-113.3174,"Broadway Cres, Sherwood Park"]]},
+    "wholesaleclub": {"name": "Real Canadian Wholesale Club", "loc": [[53.5061,-113.4887,"6904 99 St NW, Edmonton"],[53.5597,-113.5761,"14741 111 Ave NW, Edmonton"]]},
+    "h_rayan":   {"name": "Rayan Grocery & Halal Meat", "halal": true, "loc": [[53.5996,-113.4062,"13819 139 Ave NW, Edmonton"]]},
+    "h_daily":   {"name": "Daily Bazar Halal Meat & Grocery", "halal": true, "loc": [[53.4866,-113.4856,"4907 99 St NW, Edmonton"]]},
+    "h_alramha": {"name": "Al-Ramha Halal Meat & Groceries", "halal": true, "loc": [[53.5702,-113.4121,"118 Ave NW, Edmonton"]]},
+    "h_westgate":{"name": "Westgate Halal Meat & Deli", "halal": true, "loc": [[53.5329,-113.6036,"9550 163 St NW, Edmonton"],[53.4546,-113.3677,"Halal counter inside FreshCo Tamarack"],[53.5715,-113.4663,"Halal counter inside FreshCo Coliseum"],[53.6007,-113.5446,"Halal counter inside FreshCo Palisades"],[53.5243,-113.6699,"Halal counter inside FreshCo Lewis Estates"],[53.4773,-113.6739,"Halal counter inside FreshCo Edgemont"],[53.4091,-113.6118,"Halal counter inside FreshCo Glenridding"],[53.6135,-113.4022,"Halal counter inside FreshCo Manning Village"]]},
+    "h_madina":  {"name": "Madina Spice Halal Meat & Grocery", "halal": true, "loc": [[53.5691,-113.495,"117 Ave NW, Edmonton"]]},
+    "h_almadina":{"name": "Al Madina Halal Meat & Deli", "halal": true, "loc": [[53.6165,-113.5393,"126 St NW, Edmonton"]]},
+    "h_ibrahim": {"name": "Ibrahim's Halal Meats", "halal": true, "loc": [[53.6002,-113.5174,"13706 Castle Downs Rd NW, Edmonton"]]},
+    "h_asya":    {"name": "Asya Halal Meat & Grocery", "halal": true, "loc": [[53.5859,-113.4169,"127 Ave NW, Edmonton"]]},
+    "b_darcys": {"name": "D'Arcy's Meat Market", "butcher": true, "web": "https://darcysmeats.ca", "loc": [[53.4799, -113.503, "4211 106 St NW, Edmonton"]]},
+    "b_ribeye": {"name": "Ribeye Butcher Shop", "butcher": true, "web": "https://ribeyebutcher.ca", "loc": [[53.6165, -113.3985, "Manning Town Centre, 15534 37 St NW, Edmonton"], [53.5325, -113.6165, "Terra Losa, 9512 170 St NW, Edmonton"], [53.4378, -113.6058, "Windermere, 6228 Currents Dr NW, Edmonton"], [53.668, -113.636, "Erin Ridge, 935 St. Albert Trail, St. Albert"], [53.5278, -113.2997, "205 Festival Way, Sherwood Park (approx)"]]},
+    "b_acme": {"name": "ACME Meat Market", "butcher": true, "web": "https://www.acmemeatmarket.ca", "loc": [[53.5126, -113.4763, "Ritchie Market, 9570 76 Ave NW, Edmonton"]]},
+    "b_butchery": {"name": "The Butchery by RGE RD", "butcher": true, "web": "https://www.thebutcheryyeg.ca", "loc": [[53.5509, -113.5336, "12229 107 Ave NW, Edmonton"]]},
+    "b_realdeal": {"name": "Real Deal Meats", "butcher": true, "web": "https://realdealmeats.com", "loc": [[53.4304, -113.4718, "2435 Ellwood Dr SW, Edmonton"]]},
+    "b_meathead": {"name": "MeatHead Inc.", "butcher": true, "web": "https://www.meatheadinc.ca", "loc": [[53.5095, -113.5913, "7664 156 St NW, Edmonton"]]},
+    "b_popowich": {"name": "Popowich Meat Company", "butcher": true, "web": "https://popowichmeatcompany.ca", "loc": [[53.5045, -113.6229, "6853 170 St NW, Edmonton (approx)"]]},
+    "b_northrange": {"name": "North Range Craft Butchers", "butcher": true, "web": "https://northrange.ca/pages/edmonton", "loc": [[53.4941, -113.4252, "5712 59 St NW, Edmonton (weekdays only)"]]},
+    "b_jacobsen": {"name": "Jacobsen Meats", "butcher": true, "web": "https://jacobsenmeats.ca", "loc": [[53.534, -113.3273, "226 Sioux Rd, Sherwood Park"]]},
+    "b_karim": {"name": "Karim Meats", "butcher": true, "loc": [[53.5191, -113.5957, "15807 87 Ave NW, Edmonton"]]},
+    "b_victoria": {"name": "Victoria Fancy Sausage & Deli", "butcher": true, "loc": [[53.5706, -113.4418, "6508 118 Ave NW, Edmonton"]]},
+    "b_baltyk": {"name": "Baltyk Meat & Deli", "butcher": true, "web": "https://www.baltykmeatanddeli.com", "loc": [[53.5577, -113.5024, "10559 Kingsway NW, Edmonton"]]},
+    "b_oldcountry": {"name": "Old Country Sausage House", "butcher": true, "web": "http://www.oldcountrymeats.ca", "loc": [[53.5008, -113.5047, "6328 106 St NW, Edmonton"]]},
+    "b_butcherblock": {"name": "Butcher Block Meats & Smoke House", "butcher": true, "loc": [[53.5556, -113.2924, "390 Lakeland Dr, Sherwood Park"]]},
+    "b_grovecity": {"name": "Grove City Meats", "butcher": true, "loc": [[53.542, -113.9005, "105 King St, Spruce Grove"]]},
     "tgp":      {"name": "The Grocery People (TGP)", "membership": true, "note": "Wholesale/membership; store location not mapped yet", "loc": []}
   },
   "deals": [
@@ -232,6 +296,33 @@ footer a{color:inherit}
     {"chain":"saveon","cut":"round","item":"Outside round oven roast","price":12.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
     {"chain":"walmart","cut":"siptip","item":"Your Fresh Market sirloin tip roast","grade":"AAA","price":10.88,"unit":"lb","start":"2026-11-12","end":"2026-12-09"},
     {"chain":"freshco","cut":"siptip","item":"Angus sirloin tip oven roast","grade":"AA or higher","price":12.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02","note":"Scene+ price"},
+    {"chain":"nofrills","cut":"stew","item":"Sufra halal boneless stewing beef, 454 g","price":14.99,"unit":"pkg","pkgKg":0.454,"halal":true,"start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"nofrills","cut":"chxbreast","item":"Split chicken breast, bone-in, skin-on","price":3.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"saveon","cut":"chxbreast","item":"Western Family boneless skinless chicken breast, frozen 3 kg","price":35.99,"unit":"pkg","pkgKg":3,"start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"walmart","cut":"chxbreast","item":"Great Value boneless chicken breast chunks, 750 g","price":9.77,"unit":"pkg","pkgKg":0.75,"start":"2026-11-26","end":"2026-12-02","note":"Rollback"},
+    {"chain":"wholesaleclub","cut":"chxbreast","item":"Chicken breasts, frozen 4 kg","price":58.00,"unit":"pkg","pkgKg":4,"start":"2026-11-12","end":"2026-12-02"},
+    {"chain":"nofrills","cut":"chxbreast","item":"Marvid chicken breast","price":9.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"saveon","cut":"chxbreast","item":"Boneless skinless chicken breast, value pack","price":10.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"rcss","cut":"chxbreast","item":"Sufra halal chicken breasts, 3 pack up to 645 g","price":16.00,"unit":"pkg","pkgKg":0.645,"halal":true,"start":"2026-11-26","end":"2026-12-02","note":"$/kg assumes a full 645 g pack"},
+    {"chain":"yig","cut":"chxbreast","item":"Sufra halal chicken breasts, 3 pack up to 645 g","price":16.00,"unit":"pkg","pkgKg":0.645,"halal":true,"start":"2026-11-26","end":"2026-12-02","note":"$/kg assumes a full 645 g pack"},
+    {"chain":"rcss","cut":"chxleg","item":"Chicken legs with back attached, frozen 5 kg","price":28.00,"unit":"pkg","pkgKg":5,"start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"walmart","cut":"chxleg","item":"Maple Leaf chicken drumsticks, value pack","price":3.46,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"iga","cut":"chxleg","item":"Air-chilled chicken leg quarters","price":3.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"iga","cut":"chxleg","item":"Whole air-chilled chickens","price":4.49,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"nofrills","cut":"chxleg","item":"Chicken thighs","price":4.50,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"saveon","cut":"chxleg","item":"Boneless skinless chicken thighs","price":8.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"loblaws","cut":"lamb","item":"New Zealand lamb shank, frozen","price":12.00,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"yig","cut":"lamb","item":"New Zealand lamb shank, frozen","price":12.00,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"nofrills","cut":"lamb","item":"Australian lamb loin chops","price":13.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
+    {"chain":"tt","cut":"goat","item":"Thomas Farm goat cubes, frozen bone-in, 4 kg","price":69.97,"unit":"pkg","pkgKg":4,"start":"2026-11-27","end":"2026-12-03"},
+    {"chain":"rcss","cut":"goat","item":"New Zealand goat stew, bone-in, 1 kg","price":27.00,"unit":"pkg","pkgKg":1,"start":"2026-11-26","end":"2026-12-02"},
+    {"chain": "b_darcys", "cut": "striploin", "item": "striploin steaks, 3 kg value bundle", "grade": "AAA", "price": 128.0, "unit": "pkg", "pkgKg": 3, "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale, was $155.99. No end date posted"},
+    {"chain": "b_darcys", "cut": "ribeye", "item": "ribeye steaks, 3 kg value bundle", "grade": "AAA", "price": 251.08, "unit": "pkg", "pkgKg": 3, "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale, was $278.97. No end date posted"},
+    {"chain": "b_darcys", "cut": "sirloin", "item": "top sirloin steaks, 3 kg value bundle", "grade": "AAA", "price": 137.99, "unit": "pkg", "pkgKg": 3, "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale, was $150.99. No end date posted"},
+    {"chain": "b_darcys", "cut": "porkloin", "item": "Boneless pork chops, 5 kg value box", "price": 39.99, "unit": "pkg", "pkgKg": 5, "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale, was $54.99. No end date posted"},
+    {"chain": "b_darcys", "cut": "chxbreast", "item": "Boneless skinless chicken breast, 5 kg box", "price": 104.99, "unit": "pkg", "pkgKg": 5, "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale, was $124.99. No end date posted"},
+    {"chain": "b_ribeye", "cut": "ribeye", "item": "Blue Ribbon Alberta bone-in ribeye steak", "price": 22.99, "unit": "lb", "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale (16 oz steak $22.99, was $28.99). House brand, aged 28+ days; no grade stated"},
+    {"chain": "b_ribeye", "cut": "striploin", "item": "Blue Ribbon Alberta bone-in striploin steak", "price": 22.99, "unit": "lb", "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale (16 oz steak $22.99, was $28.99). House brand; no grade stated"},
     {"chain":"tt","cut":"porkblade","item":"Pork shoulder butt","price":4.47,"unit":"lb","start":"2026-11-27","end":"2026-12-03"},
     {"chain":"iga","cut":"porkblade","item":"Pork shoulder blade steaks","price":4.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
     {"chain":"rcss","cut":"porkblade","item":"Pork shoulder blade steaks","price":5.00,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
@@ -278,7 +369,7 @@ var reports = store.get(KEY_REPORTS,[]);
 function allDeals(){
   var list = D.deals.map(function(d){return Object.assign({src:'flyer'},d)});
   reports.forEach(function(r){
-    list.push({src:'you',id:r.id,chain:r.chain,storeName:r.storeName,cut:r.cut,grade:r.grade,item:r.item||'Your report',price:r.price,unit:r.unit,pkgKg:r.pkgKg,start:r.date,end:r.end||addDays(r.date,7)});
+    list.push({src:'you',id:r.id,chain:r.chain,storeName:r.storeName,cut:r.cut,grade:r.grade,halal:r.halal,item:r.item||'Your report',price:r.price,unit:r.unit,pkgKg:r.pkgKg,start:r.date,end:r.end||addDays(r.date,7)});
   });
   return list.filter(function(d){return d.end>=TODAY && D.cuts[d.cut] && perKg(d)!=null});
 }
@@ -287,9 +378,18 @@ function nearest(c){
   if(!pos||!c.loc||!c.loc.length)return null;
   var best=null;c.loc.forEach(function(l){var k=km([pos.lat,pos.lng],l);if(!best||k<best.km)best={km:k,loc:l}});return best;
 }
+var diet = store.get('steakbuddy.diet',{noPork:false,noBeef:false,halal:false});
+function cutAllowed(k){var m=D.cuts[k].meat;if((diet.noPork||diet.halal)&&m==='pork')return false;if(diet.noBeef&&m==='beef')return false;return true}
+function isHalal(d){var c=chainOf(d);return !!(d.halal||c.halal)}
 function passes(d){
   var cut=D.cuts[d.cut], c=chainOf(d);
+  if(!cutAllowed(d.cut))return false;
+  if(diet.halal&&!isHalal(d))return false;
   if(filter==='beef')return cut.meat==='beef';
+  if(filter==='chicken')return cut.meat==='chicken';
+  if(filter==='lambgoat')return cut.meat==='lamb'||cut.meat==='goat';
+  if(filter==='halal')return isHalal(d);
+  if(filter==='butcher')return !!c.butcher;
   if(filter==='pork')return cut.meat==='pork';
   if(filter==='budget')return cut.budget;
   if(filter==='membership')return !!c.membership;
@@ -315,7 +415,7 @@ function mergeRows(list){
   out.forEach(function(r){
     var cs=r.chainKeys.map(function(k){return D.chains[k]}).filter(Boolean);
     r._name=cs.length?cs.map(function(c){return c.name}).join(' · '):(r.storeName||'Other store');
-    r._mem=cs.some(function(c){return c.membership});
+    r._mem=cs.some(function(c){return c.membership}); r._halal=cs.some(function(c){return c.halal}); r._butcher=cs.some(function(c){return c.butcher});
     r._noLoc=cs.length&&cs.every(function(c){return !c.loc.length});
     var n=nearestOf([].concat.apply([],cs.map(function(c){return c.loc})));
     r._km=n?n.km:null; r._addr=n?(cs.length>1?D.chains[r.chainKeys.filter(function(k){return D.chains[k].loc.indexOf(n.loc)>=0})[0]].name+', ':'')+n.loc[2]:'';
@@ -327,10 +427,10 @@ function renderDeals(){
   var deals=allDeals().filter(passes);
   var byCut={};deals.forEach(function(d){(byCut[d.cut]=byCut[d.cut]||[]).push(d)});
   var html='';
-  var order=Object.keys(D.cuts), subs=[];
-  if(cooking&&D.cuts[cooking]){order=[cooking];subs=(D.substitutes&&D.substitutes[cooking])||[]}
+  var order=Object.keys(D.cuts).filter(cutAllowed), subs=[];
+  if(cooking&&D.cuts[cooking]&&cutAllowed(cooking)){order=[cooking];subs=((D.substitutes&&D.substitutes[cooking])||[]).filter(cutAllowed)}
   function section(k,isSub){
-    if(!byCut[k]){ if(!isSub)html+='<section class="cut"><h2>'+esc(D.cuts[k].label)+'</h2><div class="empty" style="padding:14px">No current deals for this cut'+(filter!=='all'?' with this filter':'')+'.</div></section>';return }
+    if(!byCut[k]){ if(!isSub&&cooking)html+='<section class="cut"><h2>'+esc(D.cuts[k].label)+'</h2><div class="empty" style="padding:14px">No current deals for this cut'+(filter!=='all'?' with this filter':'')+'.</div></section>';return }
     var rows=mergeRows(byCut[k]);
     var dk=function(r){return r._km==null?9999:r._km};
     rows.sort(sortBy==='near'
@@ -345,7 +445,7 @@ function renderDeals(){
     rows.forEach(function(d){
       var isBest=d._live&&Math.abs(d._kg-bestKg)<0.005;
       var isNear=!isBest&&d._live&&nearKg!=null&&d._km!=null&&d._km<=NEAR_KM&&Math.abs(d._kg-nearKg)<0.005;
-      var badges=(isBest?'<span class="badge best">Best</span>':'')+(isNear?'<span class="badge near">Best near you</span>':'')+(d._mem?'<span class="badge mem">Membership</span>':'')+(d.src==='you'?'<span class="badge you">Your report</span>':'');
+      var badges=(isBest?'<span class="badge best">Best</span>':'')+(isNear?'<span class="badge near">Best near you</span>':'')+(d._butcher?'<span class="badge butcher">Local butcher</span>':'')+(d.halal||d._halal?'<span class="badge halal">Halal</span>':'')+(d._mem?'<span class="badge mem">Membership</span>':'')+(d.src==='you'?'<span class="badge you">Your report</span>':'');
       var dist=d._km!=null?d._km.toFixed(1)+' km':(d._noLoc?'location not mapped':'');
       var when=d._live?('ends '+fmtDay(d.end)):('starts '+fmtDay(d.start));
       var meta=[dist,when,d.note].filter(Boolean).join(' · ');
@@ -359,13 +459,21 @@ function renderDeals(){
   order.forEach(function(k){section(k,false)});
   var shown=subs.filter(function(k){return byCut[k]});
   if(shown.length){html+='<div class="subhead">Close substitutes for '+esc(D.cuts[cooking].label.toLowerCase())+'</div>';shown.forEach(function(k){section(k,true)})}
+  if(filter==='halal'||diet.halal)html+=shopList('halal','Halal meat shops near you','These shops don\'t publish flyers. Seen a good price? Add it on the Report tab and it shows up here.');
+  if(filter==='butcher')html+=shopList('butcher','Local butchers near you','Sale prices come from butchers\' own websites, checked weekly. Others have no online prices yet: report one on the Report tab.');
   $('#deals').innerHTML=html||'<div class="empty">No current deals match this filter.<br>Try "All", or report a price you\'ve seen.</div>';
   $('#noticeText').textContent='Flyer-advertised prices; confirm in store. Updated '+fmtDay(D.updated)+' from '+D.source+'. Expired deals are hidden.';
 }
 var cooking = store.get('steakbuddy.cooking','');
 function renderPicker(){
-  $('#cutPick').innerHTML='<button class="chip" data-c="" aria-pressed="'+(!cooking)+'">All cuts</button>'+Object.keys(D.cuts).map(function(k){return '<button class="chip" data-c="'+k+'" aria-pressed="'+(cooking===k)+'">'+esc(D.cuts[k].label.replace(/ \(.*\)/,''))+'</button>'}).join('');
+  $('#cutPick').innerHTML='<button class="chip" data-c="" aria-pressed="'+(!cooking)+'">All cuts</button>'+Object.keys(D.cuts).filter(cutAllowed).map(function(k){return '<button class="chip" data-c="'+k+'" aria-pressed="'+(cooking===k)+'">'+esc(D.cuts[k].label.replace(/ \(.*\)/,''))+'</button>'}).join('');
   document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){cooking=b.dataset.c;store.set('steakbuddy.cooking',cooking);renderPicker();renderDeals()})});
+}
+function shopList(kind,title,intro){
+  var list=Object.keys(D.chains).filter(function(k){return D.chains[k][kind]}).map(function(k){var c=D.chains[k],n=nearestOf(c.loc);return {c:c,km:n?n.km:null,l:n?n.loc:c.loc[0]}});
+  list.sort(function(a,b){return (a.km==null?9999:a.km)-(b.km==null?9999:b.km)});
+  return '<div class="subhead">'+title+'</div><p class="notice" style="margin-top:6px">'+intro+'</p><div class="rows shops">'+list.map(function(o){var l=o.l;
+    return '<div class="row"><div class="store">'+esc(o.c.name)+'</div><div class="price"><div class="lb">'+(o.km!=null?o.km.toFixed(1)+' km':'')+'</div></div><div class="meta">'+esc(l[2])+(o.c.loc.length>1?' (nearest of '+o.c.loc.length+')':'')+' · <a href="https://www.google.com/maps/dir/?api=1&destination='+l[0]+','+l[1]+'" target="_blank" rel="noopener">Directions</a>'+(o.c.web?' · <a href="'+esc(o.c.web)+'" target="_blank" rel="noopener">Website</a>':'')+'</div></div>'}).join('')+'</div>';
 }
 function setSort(v){sortBy=v;store.set('steakbuddy.sort',v);document.querySelectorAll('[data-s]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.s===v)});renderDeals()}
 document.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('click',function(){setSort(b.dataset.s)})});
@@ -384,12 +492,14 @@ function renderMap(){
   var deals=allDeals().filter(passes).filter(function(d){return d.start<=TODAY});
   var best={};deals.forEach(function(d){var k=perKg(d);if(best[d.cut]==null||k<best[d.cut])best[d.cut]=k});
   var byChain={};deals.forEach(function(d){if(D.chains[d.chain])(byChain[d.chain]=byChain[d.chain]||[]).push(d)});
+  var shopKind=(filter==='halal'||diet.halal)?'halal':(filter==='butcher'?'butcher':'');
+  if(shopKind){Object.keys(D.chains).forEach(function(k){if(D.chains[k][shopKind]&&!byChain[k]){var c=D.chains[k];c.loc.forEach(function(l){L.marker([l[0],l[1]],{icon:icon(shopKind)}).bindPopup('<b>'+esc(c.name)+'</b><br><span style="color:#777">'+esc(l[2])+'</span><br><br>'+(shopKind==='halal'?'Halal meat shop':'Local butcher')+'. No prices listed yet.'+(c.web?' <a target="_blank" rel="noopener" href="'+esc(c.web)+'">Website</a>':'')+'<br><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+l[0]+','+l[1]+'">Directions</a>').addTo(layer)})}})}
   Object.keys(byChain).forEach(function(ck){
     var c=D.chains[ck], ds=byChain[ck].sort(function(a,b){return perKg(a)-perKg(b)});
     var hasBest=ds.some(function(d){return Math.abs(perKg(d)-best[d.cut])<0.005});
     var body=ds.map(function(d){var b=Math.abs(perKg(d)-best[d.cut])<0.005;return (b?'★ ':'')+esc(D.cuts[d.cut].label)+': <b>'+money(perKg(d))+'/kg</b> ('+money(perKg(d)/LB_PER_KG)+'/lb)<br><span style="color:#777">'+esc(d.item)+' · ends '+fmtDay(d.end)+'</span>'}).join('<br>');
     c.loc.forEach(function(l){
-      L.marker([l[0],l[1]],{icon:icon(hasBest?'best':(c.membership?'mem':''))}).bindPopup('<b>'+esc(c.name)+'</b><br><span style="color:#777">'+esc(l[2])+'</span><br><br>'+body+'<br><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+l[0]+','+l[1]+'">Directions</a>').addTo(layer);
+      L.marker([l[0],l[1]],{icon:icon(hasBest?'best':(c.halal?'halal':(c.butcher?'butcher':(c.membership?'mem':''))))}).bindPopup('<b>'+esc(c.name)+'</b><br><span style="color:#777">'+esc(l[2])+'</span><br><br>'+body+'<br><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+l[0]+','+l[1]+'">Directions</a>').addTo(layer);
     });
   });
   if(pos){
@@ -435,7 +545,7 @@ $('#rf').addEventListener('submit',function(e){
   if(!(price>0)){toast('Enter a price.');return}
   if(unit==='pkg'&&!(wt>0)){toast('Enter the package weight so we can work out $/kg.');return}
   var other=rs.value==='_other';
-  var r={id:Date.now().toString(36),chain:other?'_other':rs.value,storeName:other?($('#rOther').value.trim()||'Other store'):undefined,cut:$('#rCut').value,grade:$('#rGrade').value||undefined,item:$('#rItem').value.trim(),price:price,unit:unit,pkgKg:unit==='pkg'?wt:undefined,date:TODAY,end:$('#rEnd').value||undefined};
+  var r={id:Date.now().toString(36),chain:other?'_other':rs.value,storeName:other?($('#rOther').value.trim()||'Other store'):undefined,cut:$('#rCut').value,grade:$('#rGrade').value||undefined,halal:$('#rHalal').checked||undefined,item:$('#rItem').value.trim(),price:price,unit:unit,pkgKg:unit==='pkg'?wt:undefined,date:TODAY,end:$('#rEnd').value||undefined};
   reports.push(r);
   if(!store.set(KEY_REPORTS,reports))toast('Saved for now, but this browser won\'t keep it after you close the page.');else toast('Saved. It\'s in your Deals list for 7 days.');
   e.target.reset();$('#rOtherWrap').hidden=true;$('#rWtWrap').hidden=true;
@@ -470,8 +580,26 @@ $('#foot').innerHTML='Prices are flyer-advertised; confirm in store. Data refres
 
 var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},3200)}
 
+// ---- Diet ----
+function applyDiet(){
+  store.set('steakbuddy.diet',diet);
+  $('#dNoPork').checked=diet.noPork||diet.halal; $('#dNoPork').disabled=diet.halal; $('#dNoBeef').checked=diet.noBeef; $('#dHalal').checked=diet.halal;
+  var on=[];if(diet.halal)on.push('Halal');else if(diet.noPork)on.push('No pork');if(diet.noBeef)on.push('No beef');
+  $('#dietLabel').textContent=on.length>1?'Diet ('+on.length+')':(on[0]||'Diet'); $('#dietBtn').classList.toggle('on',on.length>0);
+  document.querySelector('[data-f=pork]').hidden=diet.noPork||diet.halal;
+  document.querySelector('[data-f=beef]').hidden=diet.noBeef;
+  if((filter==='pork'&&(diet.noPork||diet.halal))||(filter==='beef'&&diet.noBeef))filter='all';
+  if(cooking&&!cutAllowed(cooking))cooking='';
+  $('#rCut').innerHTML=Object.keys(D.cuts).filter(cutAllowed).map(function(k){return '<option value="'+k+'">'+esc(D.cuts[k].label)+'</option>'}).join('');
+  renderPicker(); setFilter(filter);
+}
+$('#dietBtn').addEventListener('click',function(){var p=$('#dietPanel');p.hidden=!p.hidden;$('#dietBtn').setAttribute('aria-expanded',!p.hidden)});
+$('#dNoPork').addEventListener('change',function(e){diet.noPork=e.target.checked;applyDiet()});
+$('#dNoBeef').addEventListener('change',function(e){diet.noBeef=e.target.checked;applyDiet()});
+$('#dHalal').addEventListener('change',function(e){diet.halal=e.target.checked;applyDiet()});
+
 // ---- Start ----
-renderPicker();setFilter(filter);setSort(sortBy);
+applyDiet();setSort(sortBy);
 if(pos)$('#locLabel').textContent=pos.label;
 locate(false);
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
