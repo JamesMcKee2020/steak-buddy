@@ -67,7 +67,7 @@ main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;mar
 .badge.halal{background:var(--halal);color:#fff}
 .loc.diet{margin-left:0}
 .loc.diet[aria-expanded="true"],.loc.diet.on{border-color:var(--halal);color:var(--halal);font-weight:600}
-.brand .loc:first-of-type{margin-left:auto}
+.brand>div{flex:1;min-width:0}
 .dietpanel{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
 .dp-title{font:700 16px Georgia,serif}.dp-title span{display:block;font:400 12px system-ui,sans-serif;color:var(--muted);margin-top:2px}
 .tog{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
@@ -120,7 +120,7 @@ footer a{color:inherit}
 <header>
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><path d="M33 6c13 0 25 9 25 23 0 16-14 29-30 29C14 58 6 49 6 38c0-9 6-14 10-20C21 10 26 6 33 6z" fill="var(--blood)"/><path d="M33 13c9 0 18 6 18 16 0 11-10 21-22 21-9 0-15-6-15-13 0-6 4-10 7-14 3-5 7-10 12-10z" fill="none" stroke="var(--fat)" stroke-width="3"/><circle cx="24" cy="38" r="6" fill="var(--fat)"/></svg>
-    <div><h1>Steak Buddy</h1><small id="sub">Edmonton flyer deals</small></div>
+    <div><h1>Steak Buddy</h1><small id="sub">Edmonton beef deals</small></div>
     <button class="loc diet" id="dietBtn" aria-expanded="false" title="My diet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="dietLabel">Diet</span></button>
     <button class="loc" id="locBtn" title="Use my location">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
@@ -136,13 +136,13 @@ footer a{color:inherit}
   </div>
   <div class="filters" role="group" aria-label="Filter deals">
     <button class="chip" data-f="all" aria-pressed="true">All</button>
-    <button class="chip" data-f="beef" aria-pressed="false">Beef</button>
-    <button class="chip" data-f="chicken" aria-pressed="false">Chicken</button>
-    <button class="chip" data-f="lambgoat" aria-pressed="false">Lamb &amp; goat</button>
+    <button class="chip" data-meat="beef" data-f="beef" aria-pressed="false">Beef</button>
+    <button class="chip" data-meat="chicken" data-f="chicken" aria-pressed="false">Chicken</button>
+    <button class="chip" data-meat="lamb goat" data-f="lambgoat" aria-pressed="false">Lamb &amp; goat</button>
     <button class="chip" data-f="halal" aria-pressed="false">Halal</button>
     <button class="chip" data-f="butcher" aria-pressed="false">Local butchers</button>
     <button class="chip" data-f="budget" aria-pressed="false">Budget cuts</button>
-    <button class="chip" data-f="pork" aria-pressed="false">Pork</button>
+    <button class="chip" data-meat="pork" data-f="pork" aria-pressed="false">Pork</button>
     <button class="chip" data-f="membership" aria-pressed="false">Membership stores</button>
   </div>
 </header>
@@ -210,6 +210,8 @@ footer a{color:inherit}
   "source": "flipp.com, Edmonton (T5J)",
   "refresh": "Weekly, Thursday mornings (most flyers start Thursday; T&T starts Friday; Superstore weekend deals run Thursday to Sunday).",
   "home": [53.5461, -113.4938],
+  "meats": ["beef"],
+  "_meats_note": "Beef only since 2026-12-02 (user feedback). To bring others back, add them here: [\"beef\", \"chicken\", \"lamb\", \"goat\", \"pork\"]. Their cuts below are kept; the refresh must start pulling their deals again.",
   "cuts": {
     "striploin": {"label": "Striploin (NY strip)", "meat": "beef", "budget": false},
     "ribeye":    {"label": "Ribeye",               "meat": "beef", "budget": false},
@@ -297,40 +299,11 @@ footer a{color:inherit}
     {"chain":"walmart","cut":"siptip","item":"Your Fresh Market sirloin tip roast","grade":"AAA","price":10.88,"unit":"lb","start":"2026-11-12","end":"2026-12-09"},
     {"chain":"freshco","cut":"siptip","item":"Angus sirloin tip oven roast","grade":"AA or higher","price":12.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02","note":"Scene+ price"},
     {"chain":"nofrills","cut":"stew","item":"Sufra halal boneless stewing beef, 454 g","price":14.99,"unit":"pkg","pkgKg":0.454,"halal":true,"start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"nofrills","cut":"chxbreast","item":"Split chicken breast, bone-in, skin-on","price":3.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"saveon","cut":"chxbreast","item":"Western Family boneless skinless chicken breast, frozen 3 kg","price":35.99,"unit":"pkg","pkgKg":3,"start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"walmart","cut":"chxbreast","item":"Great Value boneless chicken breast chunks, 750 g","price":9.77,"unit":"pkg","pkgKg":0.75,"start":"2026-11-26","end":"2026-12-02","note":"Rollback"},
-    {"chain":"wholesaleclub","cut":"chxbreast","item":"Chicken breasts, frozen 4 kg","price":58.00,"unit":"pkg","pkgKg":4,"start":"2026-11-12","end":"2026-12-02"},
-    {"chain":"nofrills","cut":"chxbreast","item":"Marvid chicken breast","price":9.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"saveon","cut":"chxbreast","item":"Boneless skinless chicken breast, value pack","price":10.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"rcss","cut":"chxbreast","item":"Sufra halal chicken breasts, 3 pack up to 645 g","price":16.00,"unit":"pkg","pkgKg":0.645,"halal":true,"start":"2026-11-26","end":"2026-12-02","note":"$/kg assumes a full 645 g pack"},
-    {"chain":"yig","cut":"chxbreast","item":"Sufra halal chicken breasts, 3 pack up to 645 g","price":16.00,"unit":"pkg","pkgKg":0.645,"halal":true,"start":"2026-11-26","end":"2026-12-02","note":"$/kg assumes a full 645 g pack"},
-    {"chain":"rcss","cut":"chxleg","item":"Chicken legs with back attached, frozen 5 kg","price":28.00,"unit":"pkg","pkgKg":5,"start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"walmart","cut":"chxleg","item":"Maple Leaf chicken drumsticks, value pack","price":3.46,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"iga","cut":"chxleg","item":"Air-chilled chicken leg quarters","price":3.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"iga","cut":"chxleg","item":"Whole air-chilled chickens","price":4.49,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"nofrills","cut":"chxleg","item":"Chicken thighs","price":4.50,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"saveon","cut":"chxleg","item":"Boneless skinless chicken thighs","price":8.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"loblaws","cut":"lamb","item":"New Zealand lamb shank, frozen","price":12.00,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"yig","cut":"lamb","item":"New Zealand lamb shank, frozen","price":12.00,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"nofrills","cut":"lamb","item":"Australian lamb loin chops","price":13.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"tt","cut":"goat","item":"Thomas Farm goat cubes, frozen bone-in, 4 kg","price":69.97,"unit":"pkg","pkgKg":4,"start":"2026-11-27","end":"2026-12-03"},
-    {"chain":"rcss","cut":"goat","item":"New Zealand goat stew, bone-in, 1 kg","price":27.00,"unit":"pkg","pkgKg":1,"start":"2026-11-26","end":"2026-12-02"},
     {"chain": "b_darcys", "cut": "striploin", "item": "striploin steaks, 3 kg value bundle", "grade": "AAA", "price": 128.0, "unit": "pkg", "pkgKg": 3, "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale, was $155.99. No end date posted"},
     {"chain": "b_darcys", "cut": "ribeye", "item": "ribeye steaks, 3 kg value bundle", "grade": "AAA", "price": 251.08, "unit": "pkg", "pkgKg": 3, "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale, was $278.97. No end date posted"},
     {"chain": "b_darcys", "cut": "sirloin", "item": "top sirloin steaks, 3 kg value bundle", "grade": "AAA", "price": 137.99, "unit": "pkg", "pkgKg": 3, "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale, was $150.99. No end date posted"},
-    {"chain": "b_darcys", "cut": "porkloin", "item": "Boneless pork chops, 5 kg value box", "price": 39.99, "unit": "pkg", "pkgKg": 5, "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale, was $54.99. No end date posted"},
-    {"chain": "b_darcys", "cut": "chxbreast", "item": "Boneless skinless chicken breast, 5 kg box", "price": 104.99, "unit": "pkg", "pkgKg": 5, "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale, was $124.99. No end date posted"},
     {"chain": "b_ribeye", "cut": "ribeye", "item": "Blue Ribbon Alberta bone-in ribeye steak", "price": 22.99, "unit": "lb", "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale (16 oz steak $22.99, was $28.99). House brand, aged 28+ days; no grade stated"},
-    {"chain": "b_ribeye", "cut": "striploin", "item": "Blue Ribbon Alberta bone-in striploin steak", "price": 22.99, "unit": "lb", "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale (16 oz steak $22.99, was $28.99). House brand; no grade stated"},
-    {"chain":"tt","cut":"porkblade","item":"Pork shoulder butt","price":4.47,"unit":"lb","start":"2026-11-27","end":"2026-12-03"},
-    {"chain":"iga","cut":"porkblade","item":"Pork shoulder blade steaks","price":4.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"rcss","cut":"porkblade","item":"Pork shoulder blade steaks","price":5.00,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"iga","cut":"porkblade","item":"Boneless pork shoulder blade roasts","price":5.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"nofrills","cut":"porkloin","item":"Pork half loin","price":2.49,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"iga","cut":"porkloin","item":"Boneless pork loin centre cut chops","price":2.99,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"tgp","cut":"porkloin","item":"Pork tenderloin","price":3.29,"unit":"lb","start":"2026-11-26","end":"2026-12-02"},
-    {"chain":"walmart","cut":"porkloin","item":"Maple Leaf Prime pork tenderloin","price":5.97,"unit":"lb","start":"2026-11-26","end":"2026-12-02","note":"Rollback"}
+    {"chain": "b_ribeye", "cut": "striploin", "item": "Blue Ribbon Alberta bone-in striploin steak", "price": 22.99, "unit": "lb", "start": "2026-11-30", "end": "2026-12-03", "note": "Web sale (16 oz steak $22.99, was $28.99). House brand; no grade stated"}
   ]
 }
 </script>
@@ -379,7 +352,8 @@ function nearest(c){
   var best=null;c.loc.forEach(function(l){var k=km([pos.lat,pos.lng],l);if(!best||k<best.km)best={km:k,loc:l}});return best;
 }
 var diet = store.get('steakbuddy.diet',{noPork:false,noBeef:false,halal:false});
-function cutAllowed(k){var m=D.cuts[k].meat;if((diet.noPork||diet.halal)&&m==='pork')return false;if(diet.noBeef&&m==='beef')return false;return true}
+var ONE_MEAT=(D.meats||[]).length===1; if(ONE_MEAT)diet={noPork:false,noBeef:false,halal:false};
+function cutAllowed(k){var m=D.cuts[k].meat;if(D.meats&&D.meats.indexOf(m)<0)return false;if((diet.noPork||diet.halal)&&m==='pork')return false;if(diet.noBeef&&m==='beef')return false;return true}
 function isHalal(d){var c=chainOf(d);return !!(d.halal||c.halal)}
 function passes(d){
   var cut=D.cuts[d.cut], c=chainOf(d);
@@ -441,7 +415,7 @@ function renderDeals(){
     var near=live.filter(function(r){return r._km!=null&&r._km<=NEAR_KM});
     var nearKg=near.length?Math.min.apply(null,near.map(function(r){return r._kg})):null;
     var cut=D.cuts[k];
-    html+='<section class="cut"><h2>'+esc(cut.label)+' <span class="tag'+(cut.meat==='pork'?' pork':'')+'">'+cut.meat+(cut.budget?' · budget':'')+'</span></h2><div class="rows">';
+    html+='<section class="cut"><h2>'+esc(cut.label)+' <span class="tag'+(cut.meat==='pork'?' pork':'')+'">'+(ONE_MEAT?(cut.budget?'budget':''):cut.meat+(cut.budget?' · budget':''))+'</span></h2><div class="rows">';
     rows.forEach(function(d){
       var isBest=d._live&&Math.abs(d._kg-bestKg)<0.005;
       var isNear=!isBest&&d._live&&nearKg!=null&&d._km!=null&&d._km<=NEAR_KM&&Math.abs(d._kg-nearKg)<0.005;
@@ -588,6 +562,8 @@ function applyDiet(){
   $('#dietLabel').textContent=on.length>1?'Diet ('+on.length+')':(on[0]||'Diet'); $('#dietBtn').classList.toggle('on',on.length>0);
   document.querySelector('[data-f=pork]').hidden=diet.noPork||diet.halal;
   document.querySelector('[data-f=beef]').hidden=diet.noBeef;
+  document.querySelectorAll('[data-meat]').forEach(function(b){if(ONE_MEAT||!b.dataset.meat.split(' ').some(function(m){return D.meats.indexOf(m)>=0}))b.hidden=true});
+  $('#dietBtn').hidden=ONE_MEAT; if(ONE_MEAT&&['beef','chicken','lambgoat','pork'].indexOf(filter)>=0)filter='all';
   if((filter==='pork'&&(diet.noPork||diet.halal))||(filter==='beef'&&diet.noBeef))filter='all';
   if(cooking&&!cutAllowed(cooking))cooking='';
   $('#rCut').innerHTML=Object.keys(D.cuts).filter(cutAllowed).map(function(k){return '<option value="'+k+'">'+esc(D.cuts[k].label)+'</option>'}).join('');
