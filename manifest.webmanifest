@@ -1,7 +1,7 @@
 {
   "name": "Steak Buddy",
   "short_name": "Steak Buddy",
-  "description": "Best flyer prices on steak and pork cuts near you in Edmonton.",
+  "description": "The cheapest beef in Edmonton this week, from grocery flyers and local butchers.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

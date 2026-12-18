@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Steak Buddy</title>
-<meta name="description" content="Find the best flyer price on steak and pork cuts near you in Edmonton.">
+<meta name="description" content="The cheapest beef in Edmonton this week, from grocery flyers and local butchers.">
 <meta name="theme-color" content="#6b1d1d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -44,6 +44,9 @@ header{position:sticky;top:0;z-index:500;background:var(--paper);border-bottom:1
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--blood);border-color:var(--blood);color:#fff}
 main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.stale{margin:12px 0 4px;padding:12px 14px;border:1.5px solid var(--gold);border-radius:12px;background:var(--card);font-size:14px;line-height:1.45}
+.stale b{display:block;font-size:15px;color:var(--blood);margin-bottom:2px}
+.stale button{margin-top:8px;font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink);cursor:pointer}
 .notice{margin:12px 0 4px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
 .cut{margin:18px 0 0}
 .cut h2{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font:700 19px/1.2 Georgia,serif}
@@ -149,6 +152,7 @@ footer a{color:inherit}
 
 <main>
   <section class="view on" id="v-deals">
+    <div class="stale" id="stale" role="status" hidden></div>
     <div class="cooking"><div class="lbl">What are you cooking?</div><div class="filters" id="cutPick" role="group" aria-label="Pick a cut"></div></div>
     <div class="sortbar" role="group" aria-label="Sort">Sort by <button data-s="price" aria-pressed="true">Lowest $/kg</button><button data-s="near" aria-pressed="false">Closest</button></div>
     <p class="notice"><span>ⓘ</span><span id="noticeText"></span></p>
@@ -426,10 +430,23 @@ function renderDeals(){
   if(shown.length){html+='<div class="subhead">Close substitutes for '+esc(D.cuts[cooking].label.toLowerCase())+'</div>';shown.forEach(function(k){section(k,true)})}
   if(filter==='halal'||diet.halal)html+=shopList('halal','Halal meat shops near you','These shops don\'t publish flyers. Seen a good price? Add it on the Report tab and it shows up here.');
   if(filter==='butcher')html+=shopList('butcher','Local butchers near you','Sale prices come from butchers\' own websites, checked weekly. Others have no online prices yet: report one on the Report tab.');
-  $('#deals').innerHTML=html||'<div class="empty">No current deals match this filter.<br>Try "All", or report a price you\'ve seen.</div>';
+  var stale=staleDays();
+  if(stale!=null&&!showStale){
+    $('#stale').hidden=false;
+    $('#stale').innerHTML='<b>Prices may be old</b>The last price update was '+fmtDay(D.updated)+', '+stale+' days ago, so most of this week\'s sales aren\'t here yet. Confirm any price in store.'+(deals.length?'<br><button id="showStale">Show the older prices anyway</button>':'');
+    var sb=$('#showStale');if(sb)sb.onclick=function(){showStale=true;renderDeals()};
+    $('#deals').innerHTML='';
+  } else {
+    $('#stale').hidden=stale==null;
+    if(stale!=null)$('#stale').innerHTML='<b>Prices may be old</b>Last updated '+fmtDay(D.updated)+', '+stale+' days ago. Confirm any price in store.';
+    $('#deals').innerHTML=html||'<div class="empty">No current deals match this filter.<br>Try "All", or report a price you\'ve seen.</div>';
+  }
   $('#noticeText').textContent='Flyer-advertised prices; confirm in store. Updated '+fmtDay(D.updated)+' from '+D.source+'. Expired deals are hidden.';
 }
 var cooking = store.get('steakbuddy.cooking','');
+// "Prices may be old": more than STALE_DAYS since the last update.
+var STALE_DAYS=8, showStale=false;
+function staleDays(){var n=Math.round((new Date(TODAY+'T12:00:00')-new Date(D.updated+'T12:00:00'))/864e5);return n>STALE_DAYS?n:null}
 function renderPicker(){
   $('#cutPick').innerHTML='<button class="chip" data-c="" aria-pressed="'+(!cooking)+'">All cuts</button>'+Object.keys(D.cuts).filter(cutAllowed).map(function(k){return '<button class="chip" data-c="'+k+'" aria-pressed="'+(cooking===k)+'">'+esc(D.cuts[k].label.replace(/ \(.*\)/,''))+'</button>'}).join('');
   document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){cooking=b.dataset.c;store.set('steakbuddy.cooking',cooking);renderPicker();renderDeals()})});

@@ -1,6 +1,6 @@
 # Steak Buddy
 
-Find the best flyer price on steak and pork cuts near you in Edmonton.
+The cheapest beef in Edmonton this week, from grocery flyers and local butchers.
 
 **Prices are flyer-advertised. Confirm in store.**
 
