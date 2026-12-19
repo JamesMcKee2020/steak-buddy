@@ -211,6 +211,8 @@ footer a{color:inherit}
 <script id="DATA" type="application/json">
 {
   "updated": "2026-12-18",
+  "sheetCsv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vS14LmSVjuvK_Ca2NKBgPjcd9ywLbdWgkQRIi3C3TTsq9hfTFsmO8DZfZLLrjbEsg5Mhbs7Kwv2oyEM/pub?gid=1&single=true&output=csv",
+  "_sheetCsv_note": "Web address of the Live tab of the 'Steak Buddy prices' Google Sheet, published as CSV (File > Share > Publish to web). Leave empty to use only the deals below.",
   "source": "flipp.com, Edmonton (T5J)",
   "refresh": "Weekly, Thursday mornings (most flyers start Thursday; T&T starts Friday; Superstore weekend deals run Thursday to Sunday).",
   "home": [53.5461, -113.4938],
@@ -377,7 +379,7 @@ function mergeRows(list){
   var out=[],seen={};
   list.forEach(function(d){
     if(d.src!=='flyer'){out.push(Object.assign({chainKeys:[d.chain]},d));return}
-    var key=[d.cut,d.price,d.unit,d.start,d.end,(d.grade||''),d.item.toLowerCase()].join('|');
+    var key=[d.cut,d.price,d.unit,d.start,d.end,(d.grade||''),d.item.toLowerCase(),(d.storeName||'')].join('|');
     if(seen[key]){seen[key].chainKeys.push(d.chain);return}
     seen[key]=Object.assign({chainKeys:[d.chain]},d);out.push(seen[key]);
   });
@@ -582,8 +584,62 @@ $('#dNoPork').addEventListener('change',function(e){diet.noPork=e.target.checked
 $('#dNoBeef').addEventListener('change',function(e){diet.noBeef=e.target.checked;applyDiet()});
 $('#dHalal').addEventListener('change',function(e){diet.halal=e.target.checked;applyDiet()});
 
+// ---- Prices from the Google Sheet ----
+// The "Live" tab of the Steak Buddy prices sheet, published to the web as CSV,
+// is loaded each time the app opens. If it can't be reached, the last list
+// that loaded is used, and failing that, the deals in the DATA block above.
+var KEY_SHEET='steakbuddy.sheet';
+function parseCSV(t){
+  var rows=[],row=[],f='',q=false,i,c;
+  for(i=0;i<t.length;i++){c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true; else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+function norm(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function cutKeyFor(x){var n=norm(x);if(D.cuts[n])return n;
+  var alias={'sirloin tip':'siptip','stewing':'stew','stewing beef':'stew','striploin':'striploin','ny strip':'striploin','inside round':'round'};
+  if(alias[n])return alias[n];
+  var k=Object.keys(D.cuts).filter(function(k){return norm(D.cuts[k].label)===n})[0];return k||null}
+function chainKeyFor(x){var n=norm(x);if(D.chains[x])return x;
+  return Object.keys(D.chains).filter(function(k){return norm(D.chains[k].name)===n})[0]||null}
+function dealsFromSheet(csv){
+  var rows=parseCSV(csv);if(rows.length<2)return null;
+  var h=rows[0].map(function(x){return norm(x).replace(/ /g,'_')}),col=function(r,name){var i=h.indexOf(name);return i<0?'':(r[i]||'').trim()};
+  var deals=[],newest='';
+  rows.slice(1).forEach(function(r){
+    var cut=cutKeyFor(col(r,'cut')),kg=parseFloat(col(r,'price_per_kg').replace(/[$,]/g,'')),store=col(r,'store'),start=col(r,'start'),end=col(r,'end');
+    if(!cut||!(kg>0)||!store||!/^\d{4}-\d\d-\d\d$/.test(end))return;
+    var ck=chainKeyFor(store),added=col(r,'added');
+    if(!/^\d{4}-\d\d-\d\d$/.test(start))start=added||TODAY;
+    if(added>newest)newest=added;
+    deals.push({chain:ck||'_sheet',storeName:ck?undefined:store,cut:cut,item:col(r,'item')||D.cuts[cut].label,grade:col(r,'grade')||undefined,halal:/^(yes|true|y)$/i.test(col(r,'halal'))||undefined,price:kg,unit:'kg',start:start,end:end,note:col(r,'note')||undefined});
+  });
+  return deals.length?{deals:deals,updated:newest}:null;
+}
+var BUILT_IN={deals:D.deals,updated:D.updated,source:D.source};
+function useSheet(csv){
+  var r=dealsFromSheet(csv);
+  if(!r||(r.updated&&r.updated<BUILT_IN.updated))return false;   // the DATA block is newer
+  D.deals=r.deals;D.updated=r.updated||D.updated;D.source='grocery flyers and local butchers';
+  return true;
+}
+function loadSheet(){
+  var cached=store.get(KEY_SHEET,null);
+  if(cached&&cached.csv)useSheet(cached.csv);
+  if(!D.sheetCsv||!window.fetch)return;
+  var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort()},8000);
+  fetch(D.sheetCsv,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(csv){
+    clearTimeout(t);
+    if(dealsFromSheet(csv)){store.set(KEY_SHEET,{at:new Date().toISOString(),csv:csv});if(useSheet(csv))applyDiet()}
+  }).catch(function(){clearTimeout(t)});
+}
+
 // ---- Start ----
-applyDiet();setSort(sortBy);
+loadSheet();applyDiet();setSort(sortBy);
 if(pos)$('#locLabel').textContent=pos.label;
 locate(false);
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
