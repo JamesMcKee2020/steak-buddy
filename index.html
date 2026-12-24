@@ -629,10 +629,17 @@ function dealsFromSheet(csv){
   return deals.length?{deals:deals,updated:newest}:null;
 }
 var BUILT_IN={deals:D.deals,updated:D.updated,source:D.source};
+// Ticked sheet rows are added to the built-in deals, never swapped for them,
+// so a half-ticked sheet can't hide newer built-in prices. The same deal in
+// both (same store, cut, end date and $/kg) shows once.
+function dealKey(d){return [d.chain==='_sheet'?norm(d.storeName):d.chain,d.cut,d.end,Math.round(perKg(d)*100)].join('|')}
 function useSheet(csv){
-  var r=dealsFromSheet(csv);
-  if(!r||(r.updated&&r.updated<BUILT_IN.updated))return false;   // the DATA block is newer
-  D.deals=r.deals;D.updated=r.updated||D.updated;D.source='grocery flyers and local butchers';
+  var r=dealsFromSheet(csv);if(!r)return false;
+  var seen={};BUILT_IN.deals.forEach(function(d){seen[dealKey(d)]=1});
+  var extra=r.deals.filter(function(d){return !seen[dealKey(d)]});
+  D.deals=BUILT_IN.deals.concat(extra);
+  if(r.updated>BUILT_IN.updated)D.updated=r.updated;
+  D.source='grocery flyers and local butchers';
   return true;
 }
 function loadSheet(){
