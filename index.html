@@ -3,32 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Steak Buddy: the cheapest beef in Edmonton this week</title>
+<title>Steak Buddy</title>
 <meta name="description" content="The cheapest beef in Edmonton this week, from grocery flyers and local butchers.">
 <meta name="theme-color" content="#6b1d1d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="canonical" href="https://www.steakbuddy.ca/">
-<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta property="og:title" content="Steak Buddy: the cheapest beef in Edmonton this week">
-<meta property="og:description" content="The cheapest beef in Edmonton this week, from grocery flyers and local butchers.">
-<meta property="og:url" content="https://www.steakbuddy.ca/">
-<meta property="og:image" content="https://www.steakbuddy.ca/icon-512.png">
-<meta property="og:type" content="website">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {"@type": "WebSite", "@id": "https://www.steakbuddy.ca/#website", "name": "Steak Buddy", "url": "https://www.steakbuddy.ca/",
-     "description": "The cheapest beef in Edmonton this week, from grocery flyers and local butchers.",
-     "publisher": {"@id": "https://www.steakbuddy.ca/#org"}},
-    {"@type": "Organization", "@id": "https://www.steakbuddy.ca/#org", "name": "Steak Buddy", "url": "https://www.steakbuddy.ca/",
-     "logo": {"@type": "ImageObject", "url": "https://www.steakbuddy.ca/icon-512.png", "width": 512, "height": 512},
-     "sameAs": []}
-  ]
-}
-</script>
-<!--COUNTER-->
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -68,8 +47,6 @@ main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;mar
 .stale{margin:12px 0 4px;padding:12px 14px;border:1.5px solid var(--gold);border-radius:12px;background:var(--card);font-size:14px;line-height:1.45}
 .stale b{display:block;font-size:15px;color:var(--blood);margin-bottom:2px}
 .stale button{margin-top:8px;font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink);cursor:pointer}
-.sitelinks{margin:28px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px}
-.sitelinks a{color:var(--muted);padding:4px 0}
 .notice{margin:12px 0 4px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
 .cut{margin:18px 0 0}
 .cut h2{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font:700 19px/1.2 Georgia,serif}
@@ -180,13 +157,11 @@ footer a{color:inherit}
     <div class="sortbar" role="group" aria-label="Sort">Sort by <button data-s="price" aria-pressed="true">Lowest $/kg</button><button data-s="near" aria-pressed="false">Closest</button></div>
     <p class="notice"><span>ⓘ</span><span id="noticeText"></span></p>
     <div id="deals"></div>
-    <nav class="sitelinks" aria-label="About Steak Buddy"><a href="how-prices-work/">How prices work</a><a href="for-butchers/">For butchers</a><a href="about/">About</a><a href="privacy/">Privacy</a></nav>
   </section>
 
   <section class="view" id="v-map">
     <div id="map"></div>
     <p class="notice">Pins show stores with a deal that matches your filter. Green = best price for a cut. Teal = halal meat shop. Brown = local butcher. Gold = membership store.</p>
-    <nav class="sitelinks" aria-label="About Steak Buddy"><a href="how-prices-work/">How prices work</a><a href="for-butchers/">For butchers</a><a href="about/">About</a><a href="privacy/">Privacy</a></nav>
   </section>
 
   <section class="view" id="v-report">
@@ -216,7 +191,6 @@ footer a{color:inherit}
       <input type="file" id="imp" accept="application/json,.json" hidden>
     </div>
     <footer id="foot"></footer>
-    <nav class="sitelinks" aria-label="About Steak Buddy"><a href="how-prices-work/">How prices work</a><a href="for-butchers/">For butchers</a><a href="about/">About</a><a href="privacy/">Privacy</a></nav>
   </section>
 </main>
 
