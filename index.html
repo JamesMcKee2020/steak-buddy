@@ -122,7 +122,7 @@ nav.tabs button[aria-selected="true"]{color:var(--blood);font-weight:600}
 .leaflet-popup-content b{font-size:14px}
 /* Map price tags. Fixed colours: the map itself is light in dark mode too. */
 .ptag{--k:#6b1d1d;position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffaf2;color:#2b2220;border:2px solid var(--k);border-radius:9px;box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap;font:700 15px/1 Georgia,serif}
-.ptag small{font:600 10px/1 system-ui,sans-serif;margin-top:3px}
+.ptag small{font:600 11.5px/1 system-ui,sans-serif;margin-top:3px}
 .ptag::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top:7px solid var(--k)}
 .dot{--k:#6b1d1d;width:14px;height:14px;margin:6px;border-radius:50%;background:var(--k);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .ptag.mem,.dot.mem{--k:#b9852b}.ptag.butcher,.dot.butcher{--k:#8a6a50}.ptag.halal,.dot.halal{--k:#1d6470}.ptag.best,.dot.best{--k:#2f6b3a}
@@ -504,10 +504,10 @@ document.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('cl
 // Each store shows its lowest $/kg (for the picked cut, if any) right on the map.
 // Where tags would overlap, the cheaper one keeps its tag and the other shrinks
 // to a dot until you zoom in. Tapping either one opens the full details.
-var map=null, layer=null, meMarker=null, spots=[];
+var map=null, layer=null, meMarker=null, spots=[], TAG_W=86, TAG_H=38;
 function tagIcon(s){
-  var w=s.sub?82:70,h=s.sub?36:28;
-  return L.divIcon({className:'',html:'<div class="ptag '+s.cls+'">'+s.price+(s.sub?'<small>'+esc(s.sub)+'</small>':'')+'</div>',iconSize:[w,h],iconAnchor:[w/2,h+7],popupAnchor:[0,-h-4]});
+  var w=TAG_W,h=TAG_H;
+  return L.divIcon({className:'',html:'<div class="ptag '+s.cls+'">'+s.price+'<small>'+esc(s.sub)+'</small></div>',iconSize:[w,h],iconAnchor:[w/2,h+7],popupAnchor:[0,-h-4]});
 }
 function dotIcon(s){return L.divIcon({className:'',html:'<div class="dot '+s.cls+'"></div>',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-8]})}
 function placeTags(){
@@ -515,7 +515,7 @@ function placeTags(){
   spots.forEach(function(s){          // already sorted: best price first
     var tag=false;
     if(s.price){
-      var p=map.project(s.marker.getLatLng()),w=(s.sub?82:70)/2+2,h=(s.sub?36:28)+9;
+      var p=map.project(s.marker.getLatLng()),w=TAG_W/2+2,h=TAG_H+9;
       var b=[p.x-w,p.y-h,p.x+w,p.y+2];
       tag=!used.some(function(u){return b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]});
       if(tag)used.push(b);
@@ -550,7 +550,7 @@ function renderMap(){
   function addStore(ck,top,body){
     var c=D.chains[ck], kind=c.halal?'halal':(c.butcher?'butcher':(c.membership?'mem':''));
     c.loc.forEach(function(l){
-      var price=top?money(perKg(top)):'', sub=top&&!cooking?(D.cuts[top.cut].short||D.cuts[top.cut].label):'';
+      var price=top?money(perKg(top)):'', sub=top?(D.cuts[top.cut].short||D.cuts[top.cut].label):'';
       var m=L.marker([l[0],l[1]],{title:c.name+(top?', '+price+'/kg '+D.cuts[top.cut].label:'')}).bindPopup('<b>'+esc(c.name)+'</b><br><span style="color:#777">'+esc(l[2])+'</span><br><br>'+body+'<br><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+l[0]+','+l[1]+'">Directions</a>');
       spots.push({marker:m,loc:l,price:price,sub:sub,kg:top?perKg(top):Infinity,best:!!top&&isBest(top),cls:top&&isBest(top)?'best':kind,km:km(pos?[pos.lat,pos.lng]:D.home,l)});
     });
@@ -567,7 +567,7 @@ function renderMap(){
   spots.forEach(function(s){s.marker.addTo(layer)});
   var priced=spots.some(function(s){return s.price}), old=staleDays();
   $('#mapNotice').textContent=(old!=null?'Prices may be old: last updated '+fmtDay(D.updated)+'. ':'')+
-    (priced?(cooking?'Prices are per kg.':'Each tag is the store\'s lowest price per kg, and the cut it\'s for.')+' Green = best price for that cut. Dots are more stores: tap one, or zoom in to see prices.':
+    (priced?(cooking?'Each tag is the store\'s price per kg for this cut.':'Each tag is the store\'s lowest price per kg, and the cut it\'s for.')+' Green = best price for that cut. Dots are more stores: tap one, or zoom in to see prices.':
       'No current prices to map for '+(cooking?D.cuts[cooking].label.toLowerCase():'this filter')+(filter!=='all'&&cooking?' with this filter':'')+'.')+
     ' Teal = halal meat shop. Brown = local butcher. Gold = membership store.';
   if(pos){
