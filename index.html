@@ -127,6 +127,8 @@ nav.tabs button[aria-selected="true"]{color:var(--blood);font-weight:600}
 .dot{--k:#6b1d1d;width:14px;height:14px;margin:6px;border-radius:50%;background:var(--k);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .ptag.mem,.dot.mem{--k:#b9852b}.ptag.butcher,.dot.butcher{--k:#8a6a50}.ptag.halal,.dot.halal{--k:#1d6470}.ptag.best,.dot.best{--k:#2f6b3a}
 .ptag.best{background:var(--k);color:#fff}
+/* The star marks the best price without relying on colour (colour-blind users). */
+.dot.best{width:20px;height:20px;margin:3px;color:#fff;font:11px/16px system-ui,sans-serif;text-align:center}
 .me{width:16px;height:16px;border-radius:50%;background:#2a6fdb;border:3px solid #fff;box-shadow:0 0 0 2px rgba(42,111,219,.35)}
 form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;display:grid;gap:12px}
 label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
@@ -507,9 +509,9 @@ document.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('cl
 var map=null, layer=null, meMarker=null, spots=[], TAG_W=86, TAG_H=38;
 function tagIcon(s){
   var w=TAG_W,h=TAG_H;
-  return L.divIcon({className:'',html:'<div class="ptag '+s.cls+'">'+s.price+'<small>'+esc(s.sub)+'</small></div>',iconSize:[w,h],iconAnchor:[w/2,h+7],popupAnchor:[0,-h-4]});
+  return L.divIcon({className:'',html:'<div class="ptag '+s.cls+'"><span>'+(s.best?'★ ':'')+s.price+'</span><small>'+esc(s.sub)+'</small></div>',iconSize:[w,h],iconAnchor:[w/2,h+7],popupAnchor:[0,-h-4]});
 }
-function dotIcon(s){return L.divIcon({className:'',html:'<div class="dot '+s.cls+'"></div>',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-8]})}
+function dotIcon(s){return L.divIcon({className:'',html:'<div class="dot '+s.cls+'">'+(s.best?'★':'')+'</div>',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-8]})}
 function placeTags(){
   var used=[];
   spots.forEach(function(s){          // already sorted: best price first
@@ -567,7 +569,7 @@ function renderMap(){
   spots.forEach(function(s){s.marker.addTo(layer)});
   var priced=spots.some(function(s){return s.price}), old=staleDays();
   $('#mapNotice').textContent=(old!=null?'Prices may be old: last updated '+fmtDay(D.updated)+'. ':'')+
-    (priced?(cooking?'Each tag is the store\'s price per kg for this cut.':'Each tag is the store\'s lowest price per kg, and the cut it\'s for.')+' Green = best price for that cut. Dots are more stores: tap one, or zoom in to see prices.':
+    (priced?(cooking?'Each tag is the store\'s price per kg for this cut.':'Each tag is the store\'s lowest price per kg, and the cut it\'s for.')+' Green with a ★ = best price for that cut. Dots are more stores: tap one, or zoom in to see prices.':
       'No current prices to map for '+(cooking?D.cuts[cooking].label.toLowerCase():'this filter')+(filter!=='all'&&cooking?' with this filter':'')+'.')+
     ' Teal = halal meat shop. Brown = local butcher. Gold = membership store.';
   if(pos){
