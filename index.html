@@ -91,7 +91,6 @@ main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;mar
 .badge.best{background:var(--best);color:#fff}
 .badge.mem{background:var(--gold);color:#fff}
 .badge.butcher{background:var(--butcher);color:#fff}
-.pin.butcher{background:var(--butcher)}
 .badge.halal{background:var(--halal);color:#fff}
 .loc.diet{margin-left:0}
 .loc.diet[aria-expanded="true"],.loc.diet.on{border-color:var(--halal);color:var(--halal);font-weight:600}
@@ -102,7 +101,6 @@ main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;mar
 .tog input{width:20px;height:20px;accent-color:var(--halal)}
 .tog small{color:var(--muted)}
 .dp-note{margin:2px 0 0;font-size:12px;color:var(--muted)}
-.pin.halal{background:var(--halal)}
 .shops .row .store{font-size:14.5px}
 .shops a,.leaflet-popup-content a{color:var(--blood)}
 .badge.near{background:var(--blood-2);color:#fff}
@@ -121,12 +119,18 @@ nav.tabs button{flex:1;border:0;background:none;color:var(--muted);padding:9px 0
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-selected="true"]{color:var(--blood);font-weight:600}
 .view{display:none}.view.on{display:block}
-#map{height:calc(100vh - 260px);height:calc(100dvh - 260px);min-height:320px;border-radius:14px;border:1px solid var(--line);margin-top:12px}
+#map{height:calc(100vh - 306px);height:calc(100dvh - 306px);min-height:320px;border-radius:14px;border:1px solid var(--line);margin-top:12px}
 .leaflet-popup-content{font:13px/1.35 system-ui,sans-serif;margin:10px 12px}
 .leaflet-popup-content b{font-size:14px}
-.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--blood);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.pin.mem{background:var(--gold)}
-.pin.best{background:var(--best)}
+/* Map price tags. Fixed colours: the map itself is light in dark mode too. */
+.ptag{--k:#6b1d1d;position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffaf2;color:#2b2220;border:2px solid var(--k);border-radius:9px;box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap;font:700 15px/1 Georgia,serif}
+.ptag small{font:600 11.5px/1 system-ui,sans-serif;margin-top:3px}
+.ptag::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top:7px solid var(--k)}
+.dot{--k:#6b1d1d;width:14px;height:14px;margin:6px;border-radius:50%;background:var(--k);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ptag.mem,.dot.mem{--k:#b9852b}.ptag.butcher,.dot.butcher{--k:#8a6a50}.ptag.halal,.dot.halal{--k:#1d6470}.ptag.best,.dot.best{--k:#2f6b3a}
+.ptag.best{background:var(--k);color:#fff}
+/* The star marks the best price without relying on colour (colour-blind users). */
+.dot.best{width:20px;height:20px;margin:3px;color:#fff;font:11px/16px system-ui,sans-serif;text-align:center}
 .me{width:16px;height:16px;border-radius:50%;background:#2a6fdb;border:3px solid #fff;box-shadow:0 0 0 2px rgba(42,111,219,.35)}
 form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;display:grid;gap:12px}
 label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
@@ -186,8 +190,9 @@ footer a{color:inherit}
   </section>
 
   <section class="view" id="v-map">
+    <div class="cooking"><div class="filters" id="mapCutPick" role="group" aria-label="Pick a cut"></div></div>
     <div id="map"></div>
-    <p class="notice">Pins show stores with a deal that matches your filter. Green = best price for a cut. Teal = halal meat shop. Brown = local butcher. Gold = membership store.</p>
+    <p class="notice" id="mapNotice"></p>
     <nav class="sitelinks" aria-label="About Steak Buddy"><a href="how-prices-work/">How prices work</a><a href="for-butchers/">For butchers</a><a href="about/">About</a><a href="privacy/">Privacy</a></nav>
   </section>
 
@@ -247,12 +252,12 @@ footer a{color:inherit}
   "meats": ["beef"],
   "_meats_note": "Beef only since 2026-12-02 (user feedback). To bring others back, add them here: [\"beef\", \"chicken\", \"lamb\", \"goat\", \"pork\"]. Their cuts below are kept; the refresh must start pulling their deals again.",
   "cuts": {
-    "striploin": {"label": "Striploin (NY strip)", "meat": "beef", "budget": false},
-    "ribeye":    {"label": "Ribeye",               "meat": "beef", "budget": false},
-    "sirloin":   {"label": "Sirloin & tri-tip",    "meat": "beef", "budget": false},
-    "round":     {"label": "Inside round & marinating", "meat": "beef", "budget": true},
-    "siptip":    {"label": "Sirloin tip roast",    "meat": "beef", "budget": true},
-    "stew":      {"label": "Stewing beef",         "meat": "beef", "budget": true},
+    "striploin": {"label": "Striploin (NY strip)", "short": "Striploin", "meat": "beef", "budget": false},
+    "ribeye":    {"label": "Ribeye", "short": "Ribeye",               "meat": "beef", "budget": false},
+    "sirloin":   {"label": "Sirloin & tri-tip", "short": "Sirloin",    "meat": "beef", "budget": false},
+    "round":     {"label": "Inside round & marinating", "short": "Inside round", "meat": "beef", "budget": true},
+    "siptip":    {"label": "Sirloin tip roast", "short": "Sirloin tip",    "meat": "beef", "budget": true},
+    "stew":      {"label": "Stewing beef", "short": "Stewing",         "meat": "beef", "budget": true},
     "chxbreast": {"label": "Chicken breast",       "meat": "chicken", "budget": true},
     "chxleg":    {"label": "Chicken thighs, legs & whole", "meat": "chicken", "budget": true},
     "lamb":      {"label": "Lamb chops & shanks",  "meat": "lamb", "budget": false},
@@ -489,8 +494,9 @@ var cooking = store.get('steakbuddy.cooking','');
 var STALE_DAYS=8, showStale=false, loadingSheet=false;
 function staleDays(){var n=Math.round((new Date(TODAY+'T12:00:00')-new Date(D.updated+'T12:00:00'))/864e5);return n>STALE_DAYS?n:null}
 function renderPicker(){
-  $('#cutPick').innerHTML='<button class="chip" data-c="" aria-pressed="'+(!cooking)+'">All cuts</button>'+Object.keys(D.cuts).filter(cutAllowed).map(function(k){return '<button class="chip" data-c="'+k+'" aria-pressed="'+(cooking===k)+'">'+esc(D.cuts[k].label.replace(/ \(.*\)/,''))+'</button>'}).join('');
-  document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){cooking=b.dataset.c;store.set('steakbuddy.cooking',cooking);renderPicker();renderDeals()})});
+  var html='<button class="chip" data-c="" aria-pressed="'+(!cooking)+'">All cuts</button>'+Object.keys(D.cuts).filter(cutAllowed).map(function(k){return '<button class="chip" data-c="'+k+'" aria-pressed="'+(cooking===k)+'">'+esc(D.cuts[k].label.replace(/ \(.*\)/,''))+'</button>'}).join('');
+  ['#cutPick','#mapCutPick'].forEach(function(id){var el=$(id),x=el.scrollLeft;el.innerHTML=html;el.scrollLeft=x});
+  document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){cooking=b.dataset.c;store.set('steakbuddy.cooking',cooking);renderPicker();renderDeals();if(map)renderMap()})});
 }
 function shopList(kind,title,intro){
   var list=Object.keys(D.chains).filter(function(k){return D.chains[k][kind]}).map(function(k){var c=D.chains[k],n=nearestOf(c.loc);return {c:c,km:n?n.km:null,l:n?n.loc:c.loc[0]}});
@@ -502,38 +508,85 @@ function setSort(v){sortBy=v;store.set('steakbuddy.sort',v);document.querySelect
 document.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('click',function(){setSort(b.dataset.s)})});
 
 // ---- Map view ----
-var map=null, layer=null, meMarker=null;
-function icon(cls){return L.divIcon({className:'',html:'<div class="pin '+cls+'"></div>',iconSize:[26,26],iconAnchor:[13,26],popupAnchor:[0,-24]})}
+// Each store shows its lowest $/kg (for the picked cut, if any) right on the map.
+// Where tags would overlap, the cheaper one keeps its tag and the other shrinks
+// to a dot until you zoom in. Tapping either one opens the full details.
+var map=null, layer=null, meMarker=null, spots=[], TAG_W=86, TAG_H=38;
+function tagIcon(s){
+  var w=TAG_W,h=TAG_H;
+  return L.divIcon({className:'',html:'<div class="ptag '+s.cls+'"><span>'+(s.best?'★ ':'')+s.price+'</span><small>'+esc(s.sub)+'</small></div>',iconSize:[w,h],iconAnchor:[w/2,h+7],popupAnchor:[0,-h-4]});
+}
+function dotIcon(s){return L.divIcon({className:'',html:'<div class="dot '+s.cls+'">'+(s.best?'★':'')+'</div>',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-8]})}
+function placeTags(){
+  var used=[];
+  spots.forEach(function(s){          // already sorted: best price first
+    var tag=false;
+    if(s.price){
+      var p=map.project(s.marker.getLatLng()),w=TAG_W/2+2,h=TAG_H+9;
+      var b=[p.x-w,p.y-h,p.x+w,p.y+2];
+      tag=!used.some(function(u){return b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]});
+      if(tag)used.push(b);
+    }
+    if(s.tag===tag)return;
+    s.tag=tag;s.marker.setIcon(tag?tagIcon(s):dotIcon(s));s.marker.setZIndexOffset(tag?500:0);
+  });
+}
+// Centre on the user; if no priced store is in view, zoom out to the nearest one.
+function centreMap(){
+  var c=pos?[pos.lat,pos.lng]:D.home, priced=spots.filter(function(s){return s.price});
+  map.setView(c,12,{animate:false});
+  if(!priced.length||priced.some(function(s){return map.getBounds().contains(s.marker.getLatLng())}))return;
+  var n=nearestTo(c,priced);
+  map.fitBounds([c,n.marker.getLatLng()],{padding:[50,50],maxZoom:12,animate:false});
+}
+function nearestTo(c,list){return list.slice().sort(function(a,b){return km(c,a.loc)-km(c,b.loc)})[0]}
 function renderMap(){
   if(typeof L==='undefined'){$('#map').innerHTML='<div class="empty">The map needs an internet connection.</div>';return}
-  if(!map){
+  var first=!map;
+  if(first){
     map=L.map('map',{zoomControl:true}).setView(pos?[pos.lat,pos.lng]:D.home,12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
     layer=L.layerGroup().addTo(map);
+    map.on('zoomend',placeTags);
   }
-  layer.clearLayers();
-  var deals=allDeals().filter(passes).filter(function(d){return d.start<=TODAY});
+  layer.clearLayers();spots=[];
+  var deals=allDeals().filter(passes).filter(function(d){return d.start<=TODAY&&(!cooking||d.cut===cooking)});
   var best={};deals.forEach(function(d){var k=perKg(d);if(best[d.cut]==null||k<best[d.cut])best[d.cut]=k});
+  function isBest(d){return Math.abs(perKg(d)-best[d.cut])<0.005}
   var byChain={};deals.forEach(function(d){if(D.chains[d.chain])(byChain[d.chain]=byChain[d.chain]||[]).push(d)});
-  var shopKind=(filter==='halal'||diet.halal)?'halal':(filter==='butcher'?'butcher':'');
-  if(shopKind){Object.keys(D.chains).forEach(function(k){if(D.chains[k][shopKind]&&!byChain[k]){var c=D.chains[k];c.loc.forEach(function(l){L.marker([l[0],l[1]],{icon:icon(shopKind)}).bindPopup('<b>'+esc(c.name)+'</b><br><span style="color:#777">'+esc(l[2])+'</span><br><br>'+(shopKind==='halal'?'Halal meat shop':'Local butcher')+'. No prices listed yet.'+(c.web?' <a target="_blank" rel="noopener" href="'+esc(c.web)+'">Website</a>':'')+'<br><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+l[0]+','+l[1]+'">Directions</a>').addTo(layer)})}})}
-  Object.keys(byChain).forEach(function(ck){
-    var c=D.chains[ck], ds=byChain[ck].sort(function(a,b){return perKg(a)-perKg(b)});
-    var hasBest=ds.some(function(d){return Math.abs(perKg(d)-best[d.cut])<0.005});
-    var body=ds.map(function(d){var b=Math.abs(perKg(d)-best[d.cut])<0.005;return (b?'★ ':'')+esc(D.cuts[d.cut].label)+': <b>'+money(perKg(d))+'/kg</b> ('+money(perKg(d)/LB_PER_KG)+'/lb)<br><span style="color:#777">'+esc(d.item)+' · ends '+fmtDay(d.end)+'</span>'}).join('<br>');
+  function addStore(ck,top,body){
+    var c=D.chains[ck], kind=c.halal?'halal':(c.butcher?'butcher':(c.membership?'mem':''));
     c.loc.forEach(function(l){
-      L.marker([l[0],l[1]],{icon:icon(hasBest?'best':(c.halal?'halal':(c.butcher?'butcher':(c.membership?'mem':''))))}).bindPopup('<b>'+esc(c.name)+'</b><br><span style="color:#777">'+esc(l[2])+'</span><br><br>'+body+'<br><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+l[0]+','+l[1]+'">Directions</a>').addTo(layer);
+      var price=top?money(perKg(top)):'', sub=top?(D.cuts[top.cut].short||D.cuts[top.cut].label):'';
+      var m=L.marker([l[0],l[1]],{title:c.name+(top?', '+price+'/kg '+D.cuts[top.cut].label:'')}).bindPopup('<b>'+esc(c.name)+'</b><br><span style="color:#777">'+esc(l[2])+'</span><br><br>'+body+'<br><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+l[0]+','+l[1]+'">Directions</a>');
+      spots.push({marker:m,loc:l,price:price,sub:sub,kg:top?perKg(top):Infinity,best:!!top&&isBest(top),cls:top&&isBest(top)?'best':kind,km:km(pos?[pos.lat,pos.lng]:D.home,l)});
     });
+  }
+  Object.keys(byChain).forEach(function(ck){
+    var ds=byChain[ck].sort(function(a,b){return perKg(a)-perKg(b)});
+    addStore(ck,ds[0],ds.map(function(d){return (isBest(d)?'★ ':'')+esc(D.cuts[d.cut].label)+': <b>'+money(perKg(d))+'/kg</b> ('+money(perKg(d)/LB_PER_KG)+'/lb)<br><span style="color:#777">'+esc(d.item)+' · ends '+fmtDay(d.end)+'</span>'}).join('<br>'));
   });
+  var shopKind=(filter==='halal'||diet.halal)?'halal':(filter==='butcher'?'butcher':'');
+  if(shopKind)Object.keys(D.chains).forEach(function(k){var c=D.chains[k];if(c[shopKind]&&!byChain[k])
+    addStore(k,null,(shopKind==='halal'?'Halal meat shop':'Local butcher')+'. No '+(cooking?'price for this cut':'prices')+' listed yet.'+(c.web?' <a target="_blank" rel="noopener" href="'+esc(c.web)+'">Website</a>':''))});
+  spots.sort(function(a,b){return (b.best-a.best)||(a.kg===b.kg?0:a.kg-b.kg)||(a.km-b.km)});
+  placeTags();
+  spots.forEach(function(s){s.marker.addTo(layer)});
+  var priced=spots.some(function(s){return s.price}), old=staleDays();
+  $('#mapNotice').textContent=(old!=null?'Prices may be old: last updated '+fmtDay(D.updated)+'. ':'')+
+    (priced?(cooking?'Each tag is the store\'s price per kg for this cut.':'Each tag is the store\'s lowest price per kg, and the cut it\'s for.')+' Green with a ★ = best price for that cut. Dots are more stores: tap one, or zoom in to see prices.':
+      'No current prices to map for '+(cooking?D.cuts[cooking].label.toLowerCase():'this filter')+(filter!=='all'&&cooking?' with this filter':'')+'.')+
+    ' Teal = halal meat shop. Brown = local butcher. Gold = membership store.';
   if(pos){
     if(meMarker)meMarker.remove();
     meMarker=L.marker([pos.lat,pos.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:1000}).bindPopup('You are here').addTo(map);
   }
+  if(first)centreMap();
   setTimeout(function(){map.invalidateSize()},50);
 }
 
 // ---- Location ----
-function setLoc(p){pos=p;store.set(KEY_POS,p);$('#locLabel').textContent=p.label;renderDeals();if(map){renderMap();map.setView([p.lat,p.lng],12)}}
+function setLoc(p){pos=p;store.set(KEY_POS,p);$('#locLabel').textContent=p.label;renderDeals();if(map){renderMap();centreMap()}}
 function locate(manual){
   if(!navigator.geolocation){if(!pos)setLoc({lat:D.home[0],lng:D.home[1],label:'Downtown'});return}
   $('#locLabel').textContent='Locating…';
@@ -545,8 +598,8 @@ function locate(manual){
 $('#locBtn').addEventListener('click',function(){locate(true)});
 
 // ---- Filters & tabs ----
-function setFilter(f){filter=f;store.set(KEY_FILTER,f);document.querySelectorAll('.chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===f)});renderDeals();if(map)renderMap()}
-document.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){setFilter(b.dataset.f)})});
+function setFilter(f){filter=f;store.set(KEY_FILTER,f);document.querySelectorAll('.chip[data-f]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===f)});renderDeals();if(map)renderMap()}
+document.querySelectorAll('.chip[data-f]').forEach(function(b){b.addEventListener('click',function(){setFilter(b.dataset.f)})});
 function show(v){
   document.querySelectorAll('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.v===v)});
   document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});
