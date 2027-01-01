@@ -30,14 +30,15 @@
 </script>
 <!--COUNTER-->
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"></noscript>
 <style>
 /* ============================================================
    Steak Buddy v1 - one file. Edit the DATA block further down
    to update prices. Everything else is the app.
    ============================================================ */
 :root{
-  --paper:#f5eee2; --card:#fffaf2; --ink:#2b2220; --muted:#7a6a62; --line:#e4d6c3;
+  --paper:#f5eee2; --card:#fffaf2; --ink:#2b2220; --muted:#6e5f58; --line:#e4d6c3;
   --blood:#6b1d1d; --blood-2:#8e2a22; --fat:#f0dcc0; --gold:#b9852b; --best:#2f6b3a;
   --pork:#a3485a; --chip:#efe3d1; --halal:#1d6470; --butcher:#5b4636;
 }
@@ -68,6 +69,8 @@ main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;mar
 .stale{margin:12px 0 4px;padding:12px 14px;border:1.5px solid var(--gold);border-radius:12px;background:var(--card);font-size:14px;line-height:1.45}
 .stale b{display:block;font-size:15px;color:var(--blood);margin-bottom:2px}
 .stale button{margin-top:8px;font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink);cursor:pointer}
+#cutPick:empty{min-height:35px;box-sizing:border-box}
+.mapme{border:1px solid var(--line);background:var(--card);color:var(--blood);font:600 13px system-ui,sans-serif;border-radius:8px;padding:7px 11px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .sitelinks{margin:28px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px}
 .sitelinks a{color:var(--muted);padding:4px 0}
 .notice{margin:12px 0 4px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
@@ -111,7 +114,7 @@ main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;mar
 .sortbar button[aria-pressed="true"]{border-color:var(--blood);color:var(--blood);font-weight:600}
 .badge.you{background:var(--ink);color:var(--paper)}
 .row.best .kg{color:var(--best)}
-.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+.empty{min-height:60vh;padding:40px 10px;text-align:center;color:var(--muted)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:600;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;border:0;background:none;color:var(--muted);padding:9px 0 10px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 nav.tabs button svg{width:22px;height:22px}
@@ -182,7 +185,7 @@ footer a{color:inherit}
     <div class="stale" id="stale" role="status" hidden></div>
     <div class="cooking"><div class="lbl">What are you cooking?</div><div class="filters" id="cutPick" role="group" aria-label="Pick a cut"></div></div>
     <div class="sortbar" role="group" aria-label="Sort">Sort by <button data-s="price" aria-pressed="true">Lowest $/kg</button><button data-s="near" aria-pressed="false">Closest</button></div>
-    <p class="notice"><span>ⓘ</span><span id="noticeText"></span></p>
+    <p class="notice"><span>ⓘ</span><span id="noticeText">Flyer-advertised prices; confirm in store. Updated this week from grocery flyers and local butchers. Expired deals are hidden.</span></p>
     <div id="deals"></div>
     <nav class="sitelinks" aria-label="About Steak Buddy"><a href="how-prices-work/">How prices work</a><a href="for-butchers/">For butchers</a><a href="about/">About</a><a href="privacy/">Privacy</a></nav>
   </section>
@@ -472,7 +475,10 @@ function renderDeals(){
   if(filter==='halal'||diet.halal)html+=shopList('halal','Halal meat shops near you','These shops don\'t publish flyers. Seen a good price? Add it on the Report tab and it shows up here.');
   if(filter==='butcher')html+=shopList('butcher','Local butchers near you','Sale prices come from butchers\' own websites, checked weekly. Others have no online prices yet: report one on the Report tab.');
   var stale=staleDays();
-  if(stale!=null&&!showStale){
+  if(loadingSheet){
+    $('#stale').hidden=true;
+    $('#deals').innerHTML='<div class="empty" style="margin-top:18px">Loading this week\'s prices…</div>';
+  } else if(stale!=null&&!showStale){
     $('#stale').hidden=false;
     $('#stale').innerHTML='<b>Prices may be old</b>The last price update was '+fmtDay(D.updated)+', '+stale+' days ago, so most of this week\'s sales aren\'t here yet. Confirm any price in store.'+(deals.length?'<br><button id="showStale">Show the older prices anyway</button>':'');
     var sb=$('#showStale');if(sb)sb.onclick=function(){showStale=true;renderDeals()};
@@ -486,7 +492,7 @@ function renderDeals(){
 }
 var cooking = store.get('steakbuddy.cooking','');
 // "Prices may be old": more than STALE_DAYS since the last update.
-var STALE_DAYS=8, showStale=false;
+var STALE_DAYS=8, showStale=false, loadingSheet=false;
 function staleDays(){var n=Math.round((new Date(TODAY+'T12:00:00')-new Date(D.updated+'T12:00:00'))/864e5);return n>STALE_DAYS?n:null}
 function renderPicker(){
   var html='<button class="chip" data-c="" aria-pressed="'+(!cooking)+'">All cuts</button>'+Object.keys(D.cuts).filter(cutAllowed).map(function(k){return '<button class="chip" data-c="'+k+'" aria-pressed="'+(cooking===k)+'">'+esc(D.cuts[k].label.replace(/ \(.*\)/,''))+'</button>'}).join('');
@@ -543,6 +549,8 @@ function renderMap(){
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
     layer=L.layerGroup().addTo(map);
     map.on('zoomend',placeTags);
+    var Me=L.Control.extend({options:{position:'topright'},onAdd:function(){var b=L.DomUtil.create('button','mapme');b.type='button';b.innerHTML='&#9678; Near me';b.title='Show prices near me';L.DomEvent.disableClickPropagation(b);b.onclick=function(){locate(true)};return b}});
+    map.addControl(new Me());
   }
   layer.clearLayers();spots=[];
   var deals=allDeals().filter(passes).filter(function(d){return d.start<=TODAY&&(!cooking||d.cut===cooking)});
@@ -721,21 +729,30 @@ function useSheet(csv){
   D.source='grocery flyers and local butchers';
   return true;
 }
-function loadSheet(){
-  var cached=store.get(KEY_SHEET,null);
-  if(cached&&cached.csv)useSheet(cached.csv);
+function loadSheet(done){
+  var cached=store.get(KEY_SHEET,null),first=!(cached&&cached.csv),fired=false;
+  function go(){if(!fired){fired=true;done()}}
+  if(!first)useSheet(cached.csv);
+  if(!D.sheetCsv||!window.fetch||!first)go();
+  else setTimeout(go,2500);
   if(!D.sheetCsv||!window.fetch)return;
   var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort()},8000);
   fetch(D.sheetCsv,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(csv){
     clearTimeout(t);
-    if(dealsFromSheet(csv)){store.set(KEY_SHEET,{at:new Date().toISOString(),csv:csv});if(useSheet(csv))applyDiet()}
-  }).catch(function(){clearTimeout(t)});
+    if(dealsFromSheet(csv)){store.set(KEY_SHEET,{at:new Date().toISOString(),csv:csv});if(useSheet(csv)&&fired)applyDiet()}
+    go();
+  }).catch(function(){clearTimeout(t);go()});
 }
 
 // ---- Start ----
-loadSheet();applyDiet();setSort(sortBy);
-if(pos)$('#locLabel').textContent=pos.label;
-locate(false);
+// Ask for location only after a tap, unless the visitor already allowed it.
+if(!pos)pos={lat:D.home[0],lng:D.home[1],label:'Downtown'};
+$('#locLabel').textContent=pos.label;
+// First visit: wait up to 2.5 s for the sheet so the list doesn't jump.
+loadingSheet=!store.get(KEY_SHEET,null)&&!!D.sheetCsv&&!!window.fetch;
+loadSheet(function(){if(loadingSheet){loadingSheet=false;applyDiet()}});
+applyDiet();setSort(sortBy);
+if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'geolocation'}).then(function(st){if(st.state==='granted')locate(false)}).catch(function(){})}
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
 })();
 </script>
