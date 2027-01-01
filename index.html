@@ -54,7 +54,7 @@
 html,body{margin:0;height:100%}
 body{background:var(--paper);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 .serif{font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
-header{position:sticky;top:0;z-index:500;background:var(--paper);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 8px}
+header{position:sticky;top:0;z-index:500;background:var(--paper);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) max(16px,calc(50% - 344px)) 8px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand h1{margin:0;font:700 24px/1 Georgia,serif;letter-spacing:-.3px;color:var(--blood)}
 .brand small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
@@ -106,6 +106,7 @@ main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;mar
 .shops a,.leaflet-popup-content a{color:var(--blood)}
 .badge.near{background:var(--blood-2);color:#fff}
 .grade{display:inline-block;font:700 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-radius:4px;padding:2px 4px;color:var(--ink);background:var(--chip)}
+.intro{margin:14px 0 16px}.intro h2{margin:0;font:700 clamp(20px,3.4vw,26px)/1.15 Georgia,serif;letter-spacing:-.2px;text-wrap:balance}.intro span{display:block;margin-top:4px;font:400 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;color:var(--muted)}
 .cooking{margin-top:12px}.cooking .lbl{font:700 15px Georgia,serif}.cooking .filters{padding-top:6px}
 .cooking .chip{font-size:13px;padding:5px 10px}
 .subhead{margin:26px 0 0;font:600 12px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
@@ -182,6 +183,7 @@ footer a{color:inherit}
 
 <main>
   <section class="view on" id="v-deals">
+    <div class="intro"><h2>Find the cheapest beef in Edmonton this week, <span>from grocery flyers and local butchers.</span></h2></div>
     <div class="stale" id="stale" role="status" hidden></div>
     <div class="cooking"><div class="lbl">What are you cooking?</div><div class="filters" id="cutPick" role="group" aria-label="Pick a cut"></div></div>
     <div class="sortbar" role="group" aria-label="Sort">Sort by <button data-s="price" aria-pressed="true">Lowest $/kg</button><button data-s="near" aria-pressed="false">Closest</button></div>
