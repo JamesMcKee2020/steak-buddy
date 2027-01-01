@@ -70,6 +70,7 @@ main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;mar
 .stale b{display:block;font-size:15px;color:var(--blood);margin-bottom:2px}
 .stale button{margin-top:8px;font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink);cursor:pointer}
 #cutPick:empty{min-height:35px;box-sizing:border-box}
+.mapme{border:1px solid var(--line);background:var(--card);color:var(--blood);font:600 13px system-ui,sans-serif;border-radius:8px;padding:7px 11px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .sitelinks{margin:28px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px}
 .sitelinks a{color:var(--muted);padding:4px 0}
 .notice{margin:12px 0 4px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
@@ -548,6 +549,8 @@ function renderMap(){
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
     layer=L.layerGroup().addTo(map);
     map.on('zoomend',placeTags);
+    var Me=L.Control.extend({options:{position:'topright'},onAdd:function(){var b=L.DomUtil.create('button','mapme');b.type='button';b.innerHTML='&#9678; Near me';b.title='Show prices near me';L.DomEvent.disableClickPropagation(b);b.onclick=function(){locate(true)};return b}});
+    map.addControl(new Me());
   }
   layer.clearLayers();spots=[];
   var deals=allDeals().filter(passes).filter(function(d){return d.start<=TODAY&&(!cooking||d.cut===cooking)});
