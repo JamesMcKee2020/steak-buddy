@@ -1,18 +1,46 @@
 store,cut,price_per_kg,start,end,source,item,grade,halal,note,added
-Real Canadian Superstore,striploin,26.19,2026-12-30,2027-01-03,flipp.com flyer,"Striploin grilling steak, cut from Australian grade beef",,,,2026-12-31
-Your Independent Grocer,striploin,28.4,2026-12-30,2027-01-03,flipp.com flyer,"Bone-in striploin steak, family size",AA,,5 day sale. AA or higher,2026-12-31
-Loblaws,striploin,28.4,2026-12-30,2027-01-03,flipp.com flyer,"Bone-in striploin steak, family size",AA,,5 day sale. AA or higher,2026-12-31
-Your Independent Grocer,round,31.97,2026-12-30,2027-01-06,flipp.com flyer,Inside round roast,AA,,AA or higher,2026-12-31
-Loblaws,round,31.97,2026-12-30,2027-01-06,flipp.com flyer,Inside round roast,AAA,,AAA or higher,2026-12-31
-Your Independent Grocer,stewing,33.07,2026-12-30,2027-01-06,flipp.com flyer,"Stewing beef, family size",AA,,AA or higher,2026-12-31
-Loblaws,stewing,33.07,2026-12-30,2027-01-06,flipp.com flyer,"Stewing beef, family size",,,,2026-12-31
-Safeway,sirloin,33.05,2027-01-01,2027-01-06,flipp.com flyer,Boneless top sirloin grilling steaks family size or premium oven roast,AAA,,,2026-12-31
-Safeway,sirloin,44.07,2027-01-01,2027-01-06,flipp.com flyer,Boneless bottom sirloin tri-tip premium oven roast or family size grilling steaks,AAA,,500 Scene+ points when you spend $50 or more,2026-12-31
-Sobeys,sirloin,44.07,2027-01-01,2027-01-06,flipp.com flyer,Boneless bottom sirloin tri-tip premium oven roast or family size grilling steaks,AAA,,500 Scene+ points when you spend $50 or more,2026-12-31
-Safeway,sirloin tip,19.84,2027-01-01,2027-01-06,flipp.com flyer,Boneless sirloin tip oven roast or family size marinating steak,AAA,,,2026-12-31
-Sobeys,sirloin tip,19.84,2027-01-01,2027-01-06,flipp.com flyer,Boneless sirloin tip oven roast or family size marinating steak,AAA,,,2026-12-31
-Safeway,stewing,19.84,2027-01-01,2027-01-06,flipp.com flyer,Family size boneless beef stewing cubes,,,Same ad as the sirloin tip roast,2026-12-31
-Sobeys,stewing,19.84,2027-01-01,2027-01-06,flipp.com flyer,Family size boneless beef stewing cubes,,,Same ad as the sirloin tip roast,2026-12-31
-IGA,round,30.84,2027-01-01,2027-01-06,flipp.com flyer,Eye of round steak,AAA,,,2026-12-31
-IGA,round,28.64,2027-01-01,2027-01-06,flipp.com flyer,Eye of round roast,AAA,,,2026-12-31
-Save-On-Foods,ribeye,66.12,2026-12-27,2027-01-01,flipp.com flyer,"Rib eye steak, value pack",,,,2026-12-31
+Safeway,sirloin,26.43,2026-12-10,2026-12-16,flipp.com flyer,Top sirloin premium oven roast or family size grilling steaks,AAA,,,2026-12-11
+Sobeys,sirloin,26.43,2026-12-10,2026-12-16,flipp.com flyer,Top sirloin premium oven roast or family size grilling steaks,AAA,,,2026-12-11
+Safeway,round,28.64,2026-12-10,2026-12-16,flipp.com flyer,Inside round oven roast or family size marinating steaks,AAA,,,2026-12-11
+Sobeys,round,28.64,2026-12-10,2026-12-16,flipp.com flyer,Inside round oven roast or family size marinating steaks,AAA,,,2026-12-11
+Walmart,sirloin,34.97,2026-12-10,2026-12-16,flipp.com flyer,Your Fresh Market tri-tip sirloin steak,,,,2026-12-11
+Loblaws,sirloin tip,15.41,2026-12-10,2026-12-16,flipp.com flyer,"Sirloin tip steak or roast, family size",,,,2026-12-11
+Your Independent Grocer,sirloin tip,15.41,2026-12-10,2026-12-16,flipp.com flyer,"Sirloin tip steak or roast, family size",,,,2026-12-11
+IGA,round,28.64,2026-12-10,2026-12-16,flipp.com flyer,Eye of round roasts,AAA,,10% off when you buy 2 or more of the same cut,2026-12-11
+Real Canadian Superstore,stewing,33.04,2026-12-10,2026-12-16,flipp.com flyer,"Sufra halal boneless stewing beef, 454 g",,yes,,2026-12-11
+D'Arcy's Meat Market,ribeye,83.69,2026-12-03,2026-12-17,darcysmeats.ca,"ribeye steaks, 3 kg value bundle",AAA,,"Web sale, was $278.97. No end date posted",2026-12-11
+D'Arcy's Meat Market,sirloin,46,2026-12-03,2026-12-17,darcysmeats.ca,"top sirloin steaks, 3 kg value bundle",AAA,,"Web sale, was $150.99. No end date posted",2026-12-11
+Ribeye Butcher Shop,ribeye,50.68,2026-12-03,2026-12-17,ribeyebutcher.ca,Blue Ribbon Alberta bone-in ribeye steak,,,"Web sale (16 oz steak $22.99, was $28.99). House brand, aged 28+ days; no grade stated",2026-12-11
+Ribeye Butcher Shop,striploin,50.68,2026-12-03,2026-12-17,ribeyebutcher.ca,Blue Ribbon Alberta bone-in striploin steak,,,"Web sale (16 oz steak $22.99, was $28.99). House brand; no grade stated",2026-12-11
+Ribeye Butcher Shop,sirloin,29.38,2026-12-03,2026-12-17,ribeyebutcher.ca,"Top sirloin steak special, 6 × 8 oz",,,"Web sale, was $59.97. No end date posted",2026-12-11
+FreshCo,striploin,22.02,2026-12-17,2026-12-24,flipp.com flyer,"Boneless beef striploin, 1/2 cryovac, halal, product of Australia",,yes,,2026-12-18
+Safeway,ribeye,32.8,2026-12-17,2026-12-24,flipp.com flyer,Capless rib premium oven roast or family size grilling steak,AAA,,While supplies last,2026-12-18
+Safeway,ribeye,48.48,2026-12-17,2026-12-24,flipp.com flyer,Boneless rib premium oven roast or family size grilling steak,AAA,,,2026-12-18
+Sobeys,ribeye,48.48,2026-12-17,2026-12-24,flipp.com flyer,Boneless rib premium oven roast or family size grilling steak,AAA,,,2026-12-18
+IGA,ribeye,55.09,2026-12-17,2026-12-24,flipp.com flyer,Rib eye steaks,AAA,,,2026-12-18
+IGA,sirloin,33.05,2026-12-17,2026-12-24,flipp.com flyer,Top sirloin roasts,AAA,,,2026-12-18
+Walmart,sirloin,34.97,2026-12-17,2026-12-24,flipp.com flyer,Your Fresh Market tri-tip sirloin steak,,,,2026-12-18
+Safeway,sirloin tip,26.43,2026-12-17,2026-12-24,flipp.com flyer,Boneless sirloin tip oven roast or family size marinating steak,,,,2026-12-18
+Sobeys,sirloin tip,26.43,2026-12-17,2026-12-24,flipp.com flyer,Boneless sirloin tip oven roast or family size marinating steak,,,,2026-12-18
+Loblaws,round,30.86,2026-12-17,2026-12-24,flipp.com flyer,Inside round roast,AA or higher,,,2026-12-18
+Your Independent Grocer,round,30.86,2026-12-17,2026-12-24,flipp.com flyer,Inside round roast,AA or higher,,,2026-12-18
+No Frills,stewing,33.02,2026-12-17,2026-12-24,flipp.com flyer,"Sufra halal boneless stewing beef, 454 g",,yes,,2026-12-18
+D'Arcy's Meat Market,ribeye,83.69,2026-12-03,2026-12-24,darcysmeats.ca,"ribeye steaks, 3 kg value bundle",AAA,,"Web sale, was $278.97. No end date posted",2026-12-18
+D'Arcy's Meat Market,sirloin,46,2026-12-03,2026-12-24,darcysmeats.ca,"top sirloin steaks, 3 kg value bundle",AAA,,"Web sale, was $150.99. No end date posted",2026-12-18
+Real Canadian Superstore,striploin,26.19,2026-12-30,2027-01-03,flipp.com (Real Canadian Superstore) flyer,"Striploin grilling steak, cut from Australian grade beef",,,,2026-12-31
+Your Independent Grocer,striploin,28.4,2026-12-30,2027-01-03,flipp.com (Your Independent Grocer) flyer,"Bone-in striploin steak, family size",AA,,5 day sale. AA or higher,2026-12-31
+Loblaws,striploin,28.4,2026-12-30,2027-01-03,flipp.com (Loblaws) flyer,"Bone-in striploin steak, family size",AA,,5 day sale. AA or higher,2026-12-31
+Your Independent Grocer,round,31.97,2026-12-30,2027-01-06,flipp.com (Your Independent Grocer) flyer,Inside round roast,AA,,AA or higher,2026-12-31
+Loblaws,round,31.97,2026-12-30,2027-01-06,flipp.com (Loblaws) flyer,Inside round roast,AAA,,AAA or higher,2026-12-31
+Your Independent Grocer,stewing,33.07,2026-12-30,2027-01-06,flipp.com (Your Independent Grocer) flyer,"Stewing beef, family size",AA,,AA or higher,2026-12-31
+Loblaws,stewing,33.07,2026-12-30,2027-01-06,flipp.com (Loblaws) flyer,"Stewing beef, family size",,,,2026-12-31
+Safeway,sirloin,33.05,2027-01-01,2027-01-06,flipp.com (Safeway) flyer,Boneless top sirloin grilling steaks family size or premium oven roast,AAA,,,2026-12-31
+Safeway,sirloin,44.07,2027-01-01,2027-01-06,flipp.com (Safeway) flyer,Boneless bottom sirloin tri-tip premium oven roast or family size grilling steaks,AAA,,500 Scene+ points when you spend $50 or more,2026-12-31
+Sobeys,sirloin,44.07,2027-01-01,2027-01-06,flipp.com (Sobeys) flyer,Boneless bottom sirloin tri-tip premium oven roast or family size grilling steaks,AAA,,500 Scene+ points when you spend $50 or more,2026-12-31
+Safeway,sirloin tip,19.84,2027-01-01,2027-01-06,flipp.com (Safeway) flyer,Boneless sirloin tip oven roast or family size marinating steak,AAA,,,2026-12-31
+Sobeys,sirloin tip,19.84,2027-01-01,2027-01-06,flipp.com (Sobeys) flyer,Boneless sirloin tip oven roast or family size marinating steak,AAA,,,2026-12-31
+Safeway,stewing,19.84,2027-01-01,2027-01-06,flipp.com (Safeway) flyer,Family size boneless beef stewing cubes,,,Same ad as the sirloin tip roast,2026-12-31
+Sobeys,stewing,19.84,2027-01-01,2027-01-06,flipp.com (Sobeys) flyer,Family size boneless beef stewing cubes,,,Same ad as the sirloin tip roast,2026-12-31
+IGA,round,30.84,2027-01-01,2027-01-06,flipp.com (IGA) flyer,Eye of round steak,AAA,,,2026-12-31
+IGA,round,28.64,2027-01-01,2027-01-06,flipp.com (IGA) flyer,Eye of round roast,AAA,,,2026-12-31
+Save-On-Foods,ribeye,66.12,2026-12-27,2027-01-01,flipp.com (Save-On-Foods) flyer,"Rib eye steak, value pack",,,,2026-12-31
