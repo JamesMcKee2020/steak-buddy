@@ -9,6 +9,7 @@ The cheapest beef in Edmonton this week, from grocery flyers and local butchers.
 | File | What it does |
 |---|---|
 | `index.html` | The whole app. Open it in any browser. |
+| `prices-backup.csv` | Copy of the price sheet, saved every evening. Used when a phone can't reach the sheet. |
 | `manifest.webmanifest`, `sw.js`, `icon*` | Optional extras so phones can install it as an app. `index.html` works without them. |
 
 ## Updating prices
