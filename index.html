@@ -397,6 +397,8 @@ function nearest(c){
 var diet = store.get('steakbuddy.diet',{noPork:false,noBeef:false,halal:false});
 var ONE_MEAT=(D.meats||[]).length===1; if(ONE_MEAT)diet={noPork:false,noBeef:false,halal:false};
 function cutAllowed(k){var m=D.cuts[k].meat;if(D.meats&&D.meats.indexOf(m)<0)return false;if((diet.noPork||diet.halal)&&m==='pork')return false;if(diet.noBeef&&m==='beef')return false;return true}
+// Cuts offered under "What are you cooking?": only budget cuts while that filter is on.
+function cutPickable(k){return cutAllowed(k)&&(filter!=='budget'||D.cuts[k].budget)}
 function isHalal(d){var c=chainOf(d);return !!(d.halal||c.halal)}
 function passes(d){
   var cut=D.cuts[d.cut], c=chainOf(d);
@@ -499,7 +501,7 @@ var cooking = store.get('steakbuddy.cooking','');
 var STALE_DAYS=8, showStale=false, loadingSheet=false;
 function staleDays(){var n=Math.round((new Date(TODAY+'T12:00:00')-new Date(D.updated+'T12:00:00'))/864e5);return n>STALE_DAYS?n:null}
 function renderPicker(){
-  var html='<button class="chip" data-c="" aria-pressed="'+(!cooking)+'">All cuts</button>'+Object.keys(D.cuts).filter(cutAllowed).map(function(k){return '<button class="chip" data-c="'+k+'" aria-pressed="'+(cooking===k)+'">'+esc(D.cuts[k].label.replace(/ \(.*\)/,''))+'</button>'}).join('');
+  var html='<button class="chip" data-c="" aria-pressed="'+(!cooking)+'">All cuts</button>'+Object.keys(D.cuts).filter(cutPickable).map(function(k){return '<button class="chip" data-c="'+k+'" aria-pressed="'+(cooking===k)+'">'+esc(D.cuts[k].label.replace(/ \(.*\)/,''))+'</button>'}).join('');
   ['#cutPick','#mapCutPick'].forEach(function(id){var el=$(id),x=el.scrollLeft;el.innerHTML=html;el.scrollLeft=x});
   document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){cooking=b.dataset.c;store.set('steakbuddy.cooking',cooking);renderPicker();renderDeals();if(map)renderMap()})});
 }
@@ -607,7 +609,11 @@ function locate(manual){
 $('#locBtn').addEventListener('click',function(){locate(true)});
 
 // ---- Filters & tabs ----
-function setFilter(f){filter=f;store.set(KEY_FILTER,f);document.querySelectorAll('.chip[data-f]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===f)});renderDeals();if(map)renderMap()}
+function setFilter(f){filter=f;store.set(KEY_FILTER,f);
+  // A cut picked earlier that this filter leaves out (sirloin, then Budget cuts) goes back to All cuts.
+  if(cooking&&D.cuts[cooking]&&!cutPickable(cooking)){cooking='';store.set('steakbuddy.cooking','')}
+  renderPicker();
+  document.querySelectorAll('.chip[data-f]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===f)});renderDeals();if(map)renderMap()}
 document.querySelectorAll('.chip[data-f]').forEach(function(b){b.addEventListener('click',function(){setFilter(b.dataset.f)})});
 function show(v){
   document.querySelectorAll('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.v===v)});
@@ -678,7 +684,7 @@ function applyDiet(){
   if((filter==='pork'&&(diet.noPork||diet.halal))||(filter==='beef'&&diet.noBeef))filter='all';
   if(cooking&&!cutAllowed(cooking))cooking='';
   $('#rCut').innerHTML=Object.keys(D.cuts).filter(cutAllowed).map(function(k){return '<option value="'+k+'">'+esc(D.cuts[k].label)+'</option>'}).join('');
-  renderPicker(); setFilter(filter);
+  setFilter(filter);
 }
 $('#dietBtn').addEventListener('click',function(){var p=$('#dietPanel');p.hidden=!p.hidden;$('#dietBtn').setAttribute('aria-expanded',!p.hidden)});
 $('#dNoPork').addEventListener('change',function(e){diet.noPork=e.target.checked;applyDiet()});
