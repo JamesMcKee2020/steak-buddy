@@ -94,6 +94,7 @@ main{padding:0 16px calc(84px + env(safe-area-inset-bottom));max-width:720px;mar
 .badge.best{background:var(--best);color:#fff}
 .badge.mem{background:var(--gold);color:#fff}
 .badge.butcher{background:var(--butcher);color:#fff}
+.badge.regular{background:var(--chip);color:var(--ink)}
 .badge.halal{background:var(--halal);color:#fff}
 .loc.diet{margin-left:0}
 .loc.diet[aria-expanded="true"],.loc.diet.on{border-color:var(--halal);color:var(--halal);font-weight:600}
@@ -309,6 +310,7 @@ footer a{color:inherit}
     "h_asya":    {"name": "Asya Halal Meat & Grocery", "halal": true, "loc": [[53.5859,-113.4169,"127 Ave NW, Edmonton"]]},
     "b_darcys": {"name": "D'Arcy's Meat Market", "butcher": true, "web": "https://darcysmeats.ca", "loc": [[53.4799, -113.503, "4211 106 St NW, Edmonton"]]},
     "b_ribeye": {"name": "Ribeye Butcher Shop", "butcher": true, "web": "https://ribeyebutcher.ca", "loc": [[53.6165, -113.3985, "Manning Town Centre, 15534 37 St NW, Edmonton"], [53.5325, -113.6165, "Terra Losa, 9512 170 St NW, Edmonton"], [53.4378, -113.6058, "Windermere, 6228 Currents Dr NW, Edmonton"], [53.668, -113.636, "Erin Ridge, 935 St. Albert Trail, St. Albert"], [53.5278, -113.2997, "205 Festival Way, Sherwood Park (approx)"]]},
+    "b_sunworks": {"name": "Sunworks Farm", "butcher": true, "web": "https://sunworksfarm.com/collections/beef", "loc": [[53.5118, -113.4953, "Sunworks Organic Meat Shop, 7520 Gateway Blvd NW, Edmonton"], [53.4728, -113.4809, "Bountiful Farmers Market, 3696 97 St NW, Edmonton (Fri to Sun only)"], [53.5199, -113.4963, "Old Strathcona Farmers Market, 10310 83 Ave NW, Edmonton (Sat and Sun only)"]]},
     "b_acme": {"name": "ACME Meat Market", "butcher": true, "web": "https://www.acmemeatmarket.ca", "loc": [[53.5126, -113.4763, "Ritchie Market, 9570 76 Ave NW, Edmonton"]]},
     "b_butchery": {"name": "The Butchery by RGE RD", "butcher": true, "web": "https://www.thebutcheryyeg.ca", "loc": [[53.5509, -113.5336, "12229 107 Ave NW, Edmonton"]]},
     "b_realdeal": {"name": "Real Deal Meats", "butcher": true, "web": "https://realdealmeats.com", "loc": [[53.4304, -113.4718, "2435 Ellwood Dr SW, Edmonton"]]},
@@ -346,7 +348,10 @@ footer a{color:inherit}
     {"chain":"nofrills","cut":"stew","item":"Boneless beef stew","price":11.0,"unit":"lb","start":"2026-12-25","end":"2026-12-31"},
     {"chain":"yig","cut":"stew","item":"Sufra halal boneless stewing beef, 454 g","price":16.0,"unit":"pkg","pkgKg":0.454,"halal":true,"start":"2026-12-26","end":"2026-12-29"},
     {"chain":"b_darcys","cut":"ribeye","item":"ribeye steaks, 3 kg value bundle","grade":"AAA","price":251.08,"unit":"pkg","pkgKg":3,"start":"2026-12-03","end":"2026-12-31","note":"Web sale, was $278.97. No end date posted"},
-    {"chain":"b_darcys","cut":"sirloin","item":"top sirloin steaks, 3 kg value bundle","grade":"AAA","price":137.99,"unit":"pkg","pkgKg":3,"start":"2026-12-03","end":"2026-12-31","note":"Web sale, was $150.99. No end date posted"}
+    {"chain":"b_darcys","cut":"sirloin","item":"top sirloin steaks, 3 kg value bundle","grade":"AAA","price":137.99,"unit":"pkg","pkgKg":3,"start":"2026-12-03","end":"2026-12-31","note":"Web sale, was $150.99. No end date posted"},
+    {"chain":"b_sunworks","cut":"striploin","item":"Grass-fed organic New York/striploin steak box, 3 to 6 steaks","price":99.00,"unit":"pkg","pkgKg":1.08,"start":"2027-01-01","end":"2027-01-06","note":"Regular price. Order online: free pickup or $11.75 delivery. Approx. weight"},
+    {"chain":"b_sunworks","cut":"ribeye","item":"Grass-fed organic ribeye steak box, 3 to 6 steaks","price":115.00,"unit":"pkg","pkgKg":1.20,"start":"2027-01-01","end":"2027-01-06","note":"Regular price. Order online: free pickup or $11.75 delivery. Approx. weight"},
+    {"chain":"b_sunworks","cut":"sirloin","item":"Grass-fed organic sirloin steak box, 4 to 7 steaks","price":95.00,"unit":"pkg","pkgKg":1.44,"start":"2027-01-01","end":"2027-01-06","note":"Regular price. Order online: free pickup or $11.75 delivery. Approx. weight"}
   ]
 }
 </script>
@@ -389,6 +394,11 @@ function allDeals(){
   });
   return list.filter(function(d){return d.end>=TODAY && D.cuts[d.cut] && perKg(d)!=null});
 }
+// A note that starts with "Regular price" marks an everyday price, not a sale.
+// It's listed and labelled, but never counts as "Best".
+function isRegular(d){return /^regular price/i.test(d.note||'')}
+function noteText(d){return isRegular(d)?d.note.replace(/^regular price[.,:;]?\s*/i,''):d.note}
+function whenText(d){return isRegular(d)?'checked '+fmtDay(d.start):'ends '+fmtDay(d.end)}
 function chainOf(d){return D.chains[d.chain]||{name:d.storeName||'Other store',loc:[]}}
 function nearest(c){
   if(!pos||!c.loc||!c.loc.length)return null;
@@ -455,19 +465,19 @@ function renderDeals(){
     rows.sort(sortBy==='near'
       ? function(a,b){return (b._live-a._live)||(dk(a)-dk(b))||(a._kg-b._kg)}
       : function(a,b){return (b._live-a._live)||(a._kg-b._kg)||(dk(a)-dk(b))});
-    var live=rows.filter(function(r){return r._live});
+    var live=rows.filter(function(r){return r._live&&!isRegular(r)});
     var bestKg=live.length?Math.min.apply(null,live.map(function(r){return r._kg})):null;
     var near=live.filter(function(r){return r._km!=null&&r._km<=NEAR_KM});
     var nearKg=near.length?Math.min.apply(null,near.map(function(r){return r._kg})):null;
     var cut=D.cuts[k];
     html+='<section class="cut"><h2>'+esc(cut.label)+' <span class="tag'+(cut.meat==='pork'?' pork':'')+'">'+(ONE_MEAT?(cut.budget?'budget':''):cut.meat+(cut.budget?' · budget':''))+'</span></h2><div class="rows">';
     rows.forEach(function(d){
-      var isBest=d._live&&Math.abs(d._kg-bestKg)<0.005;
-      var isNear=!isBest&&d._live&&nearKg!=null&&d._km!=null&&d._km<=NEAR_KM&&Math.abs(d._kg-nearKg)<0.005;
-      var badges=(isBest?'<span class="badge best">Best</span>':'')+(isNear?'<span class="badge near">Best near you</span>':'')+(d._butcher?'<span class="badge butcher">Local butcher</span>':'')+(d.halal||d._halal?'<span class="badge halal">Halal</span>':'')+(d._mem?'<span class="badge mem">Membership</span>':'')+(d.src==='you'?'<span class="badge you">Your report</span>':'');
+      var isBest=d._live&&!isRegular(d)&&Math.abs(d._kg-bestKg)<0.005;
+      var isNear=!isBest&&d._live&&!isRegular(d)&&nearKg!=null&&d._km!=null&&d._km<=NEAR_KM&&Math.abs(d._kg-nearKg)<0.005;
+      var badges=(isBest?'<span class="badge best">Best</span>':'')+(isNear?'<span class="badge near">Best near you</span>':'')+(d._butcher?'<span class="badge butcher">Local butcher</span>':'')+(isRegular(d)?'<span class="badge regular">Regular price</span>':'')+(d.halal||d._halal?'<span class="badge halal">Halal</span>':'')+(d._mem?'<span class="badge mem">Membership</span>':'')+(d.src==='you'?'<span class="badge you">Your report</span>':'');
       var dist=d._km!=null?d._km.toFixed(1)+' km':(d._noLoc?'location not mapped':'');
-      var when=d._live?('ends '+fmtDay(d.end)):('starts '+fmtDay(d.start));
-      var meta=[dist,when,d.note].filter(Boolean).join(' · ');
+      var when=d._live?whenText(d):('starts '+fmtDay(d.start));
+      var meta=[dist,when,noteText(d)].filter(Boolean).join(' · ');
       var lb = d.unit==='pkg' ? money(d.price)+' / pkg ('+d.pkgKg+' kg)' : money(d._kg/LB_PER_KG)+' / lb';
       html+='<div class="row'+(isBest?' best':'')+(isNear?' nearbest':'')+'"><div class="store">'+esc(d._name)+' '+badges+'</div>'+
         '<div class="price"><div class="kg">'+money(d._kg)+'<span>/kg</span></div><div class="lb">'+lb+'</div></div>'+
@@ -479,7 +489,7 @@ function renderDeals(){
   var shown=subs.filter(function(k){return byCut[k]});
   if(shown.length){html+='<div class="subhead">Close substitutes for '+esc(D.cuts[cooking].label.toLowerCase())+'</div>';shown.forEach(function(k){section(k,true)})}
   if(filter==='halal'||diet.halal)html+=shopList('halal','Halal meat shops near you','These shops don\'t publish flyers. Seen a good price? Add it on the Report tab and it shows up here.');
-  if(filter==='butcher')html+=shopList('butcher','Local butchers near you','Sale prices come from butchers\' own websites, checked weekly. Others have no online prices yet: report one on the Report tab.');
+  if(filter==='butcher')html+=shopList('butcher','Local butchers near you','Prices come from butchers\' own websites, checked weekly. Others have no online prices yet: report one on the Report tab.');
   var stale=staleDays();
   if(loadingSheet){
     $('#stale').hidden=true;
@@ -560,8 +570,8 @@ function renderMap(){
   }
   layer.clearLayers();spots=[];
   var deals=allDeals().filter(passes).filter(function(d){return d.start<=TODAY&&(!cooking||d.cut===cooking)});
-  var best={};deals.forEach(function(d){var k=perKg(d);if(best[d.cut]==null||k<best[d.cut])best[d.cut]=k});
-  function isBest(d){return Math.abs(perKg(d)-best[d.cut])<0.005}
+  var best={};deals.forEach(function(d){if(isRegular(d))return;var k=perKg(d);if(best[d.cut]==null||k<best[d.cut])best[d.cut]=k});
+  function isBest(d){return !isRegular(d)&&Math.abs(perKg(d)-best[d.cut])<0.005}
   var byChain={};deals.forEach(function(d){if(D.chains[d.chain])(byChain[d.chain]=byChain[d.chain]||[]).push(d)});
   // Keep an opened popup inside the map and below the + / - and Near me buttons.
   var size=map.getSize(),popup={maxWidth:Math.min(300,size.x-60),maxHeight:Math.max(140,size.y-150),autoPanPaddingTopLeft:[8,82],autoPanPaddingBottomRight:[8,8]};
@@ -575,7 +585,7 @@ function renderMap(){
   }
   Object.keys(byChain).forEach(function(ck){
     var ds=byChain[ck].sort(function(a,b){return perKg(a)-perKg(b)});
-    addStore(ck,ds[0],ds.map(function(d){return (isBest(d)?'★ ':'')+esc(D.cuts[d.cut].label)+': <b>'+money(perKg(d))+'/kg</b> ('+money(perKg(d)/LB_PER_KG)+'/lb)<br><span style="color:#777">'+esc(d.item)+' · ends '+fmtDay(d.end)+'</span>'}).join('<br>'));
+    addStore(ck,ds[0],ds.map(function(d){return (isBest(d)?'★ ':'')+esc(D.cuts[d.cut].label)+': <b>'+money(perKg(d))+'/kg</b> ('+money(perKg(d)/LB_PER_KG)+'/lb)<br><span style="color:#777">'+esc(d.item)+' · '+(isRegular(d)?'regular price, ':'')+whenText(d)+'</span>'}).join('<br>'));
   });
   var shopKind=(filter==='halal'||diet.halal)?'halal':(filter==='butcher'?'butcher':'');
   if(shopKind)Object.keys(D.chains).forEach(function(k){var c=D.chains[k];if(c[shopKind]&&!byChain[k])
