@@ -549,7 +549,7 @@ function renderMap(){
   if(typeof L==='undefined'){$('#map').innerHTML='<div class="empty">The map needs an internet connection.</div>';return}
   var first=!map;
   if(first){
-    map=L.map('map',{zoomControl:true}).setView(pos?[pos.lat,pos.lng]:D.home,12);
+    map=L.map('map',{zoomControl:true,minZoom:10,maxBounds:[[53.30,-114.05],[54.00,-113.10]],maxBoundsViscosity:1}).setView(pos?[pos.lat,pos.lng]:D.home,12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
     layer=L.layerGroup().addTo(map);
     map.on('zoomend',placeTags);
