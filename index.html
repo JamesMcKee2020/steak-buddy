@@ -687,8 +687,9 @@ $('#dHalal').addEventListener('change',function(e){diet.halal=e.target.checked;a
 
 // ---- Prices from the Google Sheet ----
 // The "Live" tab of the Steak Buddy prices sheet, published to the web as CSV,
-// is loaded each time the app opens. If it can't be reached, the last list
-// that loaded is used, and failing that, the deals in the DATA block above.
+// is loaded each time the app opens. If it can't be reached, the newer of the
+// last list that loaded and prices-backup.csv (a copy of the sheet saved every
+// evening by .github/workflows/sitemap.yml) is used.
 var KEY_SHEET='steakbuddy.sheet';
 function parseCSV(t){
   var rows=[],row=[],f='',q=false,i,c;
@@ -738,16 +739,25 @@ function useSheet(csv){
 function loadSheet(done){
   var cached=store.get(KEY_SHEET,null),first=!(cached&&cached.csv),fired=false;
   function go(){if(!fired){fired=true;done()}}
+  var gotSheet=false,asked=false;
+  function backup(){
+    if(asked||gotSheet)return;asked=true;
+    fetch('prices-backup.csv',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(csv){
+      var r=dealsFromSheet(csv);
+      if(!gotSheet&&r&&r.updated>=D.updated&&useSheet(csv)&&fired)applyDiet();
+      go();
+    }).catch(go);
+  }
   if(!first)useSheet(cached.csv);
   if(!D.sheetCsv||!window.fetch||!first)go();
-  else setTimeout(go,2500);
+  else setTimeout(backup,2500);
   if(!D.sheetCsv||!window.fetch)return;
   var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort()},8000);
   fetch(D.sheetCsv,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(csv){
     clearTimeout(t);
-    if(dealsFromSheet(csv)){store.set(KEY_SHEET,{at:new Date().toISOString(),csv:csv});if(useSheet(csv)&&fired)applyDiet()}
-    go();
-  }).catch(function(){clearTimeout(t);go()});
+    if(dealsFromSheet(csv)){gotSheet=true;store.set(KEY_SHEET,{at:new Date().toISOString(),csv:csv});if(useSheet(csv)&&fired)applyDiet()}
+    if(gotSheet)go();else backup();
+  }).catch(function(){clearTimeout(t);backup()});
 }
 
 // ---- Start ----

@@ -1,22 +1,29 @@
-# Keeps the home page date in sitemap.xml in step with the price list.
-# Runs every evening; commits only when the newest approved price is newer.
-name: Sitemap date
+# Runs every evening. Saves a backup copy of the price list on the site, and
+# keeps the home page date in sitemap.xml in step with it.
+# Commits only when something changed.
+name: Price backup and sitemap date
 on:
   schedule:
     - cron: "0 1 * * *"   # 6 or 7 PM in Edmonton
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 jobs:
   lastmod:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/sitemap-lastmod.py
-      - run: |
-          if ! git diff --quiet sitemap.xml; then
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add sitemap.xml prices-backup.csv
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -am "Sitemap: home page date follows the price list"
+            git commit -m "Nightly price backup and sitemap date"
             git push
+            # A push made by an Action doesn't republish the site, so ask for it.
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
           fi
